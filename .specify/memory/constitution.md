@@ -1,50 +1,78 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+Version change: template unversioned -> 1.0.0
+Modified principles:
+- Principle 1 placeholder -> I. Spec-First Delivery
+- Principle 2 placeholder -> II. Contracted Interfaces
+- Principle 3 placeholder -> III. Test-First Changes
+- Principle 4 placeholder -> IV. End-to-End Traceability
+- Principle 5 placeholder -> V. Keep It Small and Reversible
+Added sections:
+- Engineering Constraints
+- Delivery Workflow and Quality Gates
+Removed sections:
+- None
+Templates requiring updates:
+- ✅ .specify/templates/plan-template.md
+- ✅ .specify/templates/spec-template.md
+- ✅ .specify/templates/tasks-template.md
+Follow-up TODOs:
+- None
+-->
+# Test Spec Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Spec-First Delivery
+All implementation work MUST begin from an approved feature spec in the specs folder.
+Plans and tasks MUST trace directly to user stories and measurable outcomes in that spec.
+Rationale: this prevents undocumented scope creep and keeps delivery reviewable.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Contracted Interfaces
+Every externally consumed interface MUST be defined before implementation, including
+inputs, outputs, and failure behavior. Contract updates MUST include compatibility notes.
+Rationale: explicit contracts reduce integration failures and rework.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Test-First Changes
+For every behavior change, tests MUST be added or updated before production code changes.
+At minimum, affected unit tests and one user-flow integration test MUST fail first and pass
+after implementation. Rationale: this enforces verifiable correctness and safe refactoring.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. End-to-End Traceability
+Each story MUST map from spec requirements to plan decisions, task IDs, code paths, and test
+evidence. Pull requests MUST cite story and requirement identifiers. Rationale: traceability
+enables reliable review, auditability, and incident analysis.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Keep It Small and Reversible
+Changes MUST prefer the simplest design that satisfies current requirements. Large or risky
+changes MUST be split into smaller reversible steps with explicit rollback notes. Rationale:
+small increments lower risk and speed validation.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## Engineering Constraints
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+- Normative language is binding: MUST is mandatory, SHOULD requires written justification.
+- New user-facing behavior MUST include observable outcomes in logs, metrics, or clear test
+  artifacts that can be reviewed in pull requests.
+- Breaking changes MUST include migration guidance in spec, plan, or release notes before
+  merge approval.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+## Delivery Workflow and Quality Gates
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+1. Spec gate: a feature spec with user stories, edge cases, requirements, and measurable
+   success criteria MUST be completed and approved.
+2. Plan gate: constitution check in plan output MUST show pass status or documented waivers.
+3. Task gate: tasks MUST be organized by user story with explicit test tasks before related
+   implementation tasks.
+4. Review gate: reviewers MUST verify traceability, test-first evidence, and interface
+   contract alignment prior to merge.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution overrides conflicting process guidance in repository templates and agent
+instructions. Amendments require a documented proposal, impact analysis across templates,
+and approval by project maintainers. Versioning policy follows semantic rules: major for
+incompatible governance changes, minor for new principles or materially expanded rules,
+patch for clarifications. Compliance review is required in every plan and pull request;
+non-compliance MUST be logged with waiver rationale and owner.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-05-02 | **Last Amended**: 2026-05-02

@@ -31,7 +31,18 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+- Spec-First Delivery: Confirm an approved spec exists and each planned workstream maps to
+  a user story.
+- Contracted Interfaces: List all external or cross-module interfaces and where each contract
+  is defined before implementation.
+- Test-First Changes: Define fail-first test strategy per story, including unit scope and at
+  least one integration path.
+- End-to-End Traceability: Describe how requirements map to design artifacts, tasks, and test
+  evidence.
+- Keep It Small and Reversible: Identify high-risk changes and the rollback or staged rollout
+  plan for each.
+
+Record PASS or WAIVER for each gate. Any WAIVER MUST include owner, justification, and expiry.
 
 ## Project Structure
 

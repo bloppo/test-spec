@@ -95,6 +95,12 @@
 - **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
 - **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
 
+### Interface and Compatibility Requirements *(mandatory)*
+
+- **IC-001**: Define each external interface contract with inputs, outputs, and error behavior.
+- **IC-002**: For any contract change, document backward compatibility impact.
+- **IC-003**: If a breaking change is required, provide migration guidance before implementation.
+
 ### Key Entities *(include if feature involves data)*
 
 - **[Entity 1]**: [What it represents, key attributes without implementation]
@@ -126,3 +132,12 @@
 - [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
 - [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
 - [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+
+## Constitution Alignment Checklist *(mandatory)*
+
+- Spec-First Delivery: [Confirm scope maps to prioritized user stories]
+- Contracted Interfaces: [List contracts to be defined in contracts or equivalent]
+- Test-First Changes: [State fail-first test intent per user story]
+- End-to-End Traceability: [Reference requirement IDs used in plan and tasks]
+- Keep It Small and Reversible: [List intended increments and rollback strategy]
+
