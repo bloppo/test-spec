@@ -37,15 +37,15 @@ information remains current without requiring a refresh.
 **Why this priority**: A static time display becomes misleading almost immediately, so automatic
 updating is essential to the feature's usefulness.
 
-**Independent Test**: Open the app, wait at least two seconds, and verify the displayed time
-changes automatically without reloading the page.
+**Independent Test**: Open the app, wait until the next minute boundary, and verify the displayed
+time changes automatically without reloading the page.
 
 **Acceptance Scenarios**:
 
-1. **Given** the app remains open, **When** one second passes, **Then** the displayed time updates
-   automatically.
-2. **Given** the app stays open across multiple seconds, **When** time continues to pass, **Then**
-   the display continues updating at least once per second.
+1. **Given** the app remains open, **When** the local minute changes, **Then** the displayed time
+   updates automatically.
+2. **Given** the app stays open across multiple minutes, **When** time continues to pass, **Then**
+   the display continues updating automatically each new minute.
 3. **Given** the app remains open as the local date changes, **When** midnight passes in the local
    system time zone, **Then** the displayed date updates to the new local date.
 
@@ -74,7 +74,7 @@ remain readable, aligned with the existing header, and free of horizontal scroll
 ### Edge Cases
 
 - The app remains open while the local date changes at midnight.
-- The app opens shortly before a second, minute, or hour boundary and must update correctly after
+- The app opens shortly before a minute or hour boundary and must update correctly after
   the boundary passes.
 - The user's device prefers a 12-hour or 24-hour local time convention.
 - The user's local system clock changes while the app is open.
@@ -86,10 +86,10 @@ remain readable, aligned with the existing header, and free of horizontal scroll
 
 ### Functional Requirements
 
-- **FR-001**: The app MUST display the current local date on the main screen.
-- **FR-002**: The app MUST display the current local time on the main screen.
-- **FR-003**: The app MUST update the displayed time automatically at least once per second while
-  the app is open.
+- **FR-001**: The app MUST display the current local date on the main screen with the user-facing label `Date`.
+- **FR-002**: The app MUST display the current local time on the main screen with the user-facing label `Time`, formatted in the user's locale using short local time style (equivalent to `Intl.DateTimeFormat` with `timeStyle: 'short'`).
+- **FR-003**: The app MUST update the displayed time automatically when each new local minute is
+  reached while the app is open.
 - **FR-004**: The app MUST use the user's local system time zone for both the displayed date and
   displayed time.
 - **FR-005**: The app MUST present the date and time display on the existing main screen and MUST
@@ -105,7 +105,7 @@ remain readable, aligned with the existing header, and free of horizontal scroll
 
 - **IC-001**: The main screen interface contract MUST include a visible date and time display that
   is available without extra navigation.
-- **IC-002**: The time display contract MUST refresh automatically at least once per second while
+- **IC-002**: The time display contract MUST refresh automatically at each new local minute while
   the main screen is active.
 - **IC-003**: The date and time display contract MUST derive its values from the user's local
   system time zone and local clock behavior.
@@ -127,8 +127,8 @@ remain readable, aligned with the existing header, and free of horizontal scroll
 
 - **SC-001**: In acceptance testing, 100% of app launches show the current local date and time on
   the main screen without requiring refresh or navigation.
-- **SC-002**: In acceptance testing, the displayed time changes automatically within one second
-  during continuous observation while the app remains open.
+- **SC-002**: In acceptance testing, the displayed time changes automatically when minute boundaries
+  are crossed during continuous observation while the app remains open.
 - **SC-003**: In acceptance testing, the displayed date and time reflect the user's local system
   time zone in 100% of tested sessions.
 - **SC-004**: In responsive layout testing on desktop and mobile widths, the date and time display

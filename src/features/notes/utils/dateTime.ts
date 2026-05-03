@@ -14,7 +14,7 @@ export const formatLocalTime = (
   timeZone?: string,
 ): string =>
   new Intl.DateTimeFormat(locale, {
-    timeStyle: 'medium',
+    timeStyle: 'short',
     ...(timeZone ? { timeZone } : {}),
   }).format(value);
 

@@ -15,18 +15,30 @@ export const DateTimeDisplay = () => {
   }, []);
 
   return (
-    <section className="date-time-display" aria-label="Current date and time">
-      <div className="date-time-display__item">
-        <span className="date-time-display__label">Local date</span>
-        <time className="date-time-display__value" aria-label="Current local date" dateTime={now.toISOString()}>
-          {formatLocalDate(now)}
-        </time>
-      </div>
-      <div className="date-time-display__item">
-        <span className="date-time-display__label">Local time</span>
-        <time className="date-time-display__value" aria-label="Current local time" dateTime={now.toISOString()}>
-          {formatLocalTime(now)}
-        </time>
+    <section className="date-time-display" aria-label="Current date and time" data-testid="date-time-display">
+      <div className="date-time-display__grid">
+        <div className="date-time-display__item date-time-display__item--date">
+          <span className="date-time-display__label">Date</span>
+          <time
+            className="date-time-display__value"
+            aria-label="Current local date"
+            dateTime={now.toISOString()}
+            data-testid="local-date-time"
+          >
+            {formatLocalDate(now)}
+          </time>
+        </div>
+        <div className="date-time-display__item date-time-display__item--time">
+          <span className="date-time-display__label">Time</span>
+          <time
+            className="date-time-display__value"
+            aria-label="Current local time"
+            dateTime={now.toISOString()}
+            data-testid="local-time-time"
+          >
+            {formatLocalTime(now)}
+          </time>
+        </div>
       </div>
     </section>
   );

@@ -41,11 +41,16 @@ export const NotesWorkspace = ({
     <header className="app-header">
       <div className="app-header__content">
         <h1>Notes</h1>
-        <DateTimeDisplay />
+        <div className="app-header__date-time-region" data-testid="header-date-time-region">
+          <DateTimeDisplay />
+        </div>
       </div>
-      <button type="button" className="btn btn-primary btn-sm" onClick={onCreateNote}>
-        + New note
-      </button>
+
+      <div className="app-header__actions" data-testid="header-primary-actions">
+        <button type="button" className="btn btn-primary btn-sm" onClick={onCreateNote}>
+          + New note
+        </button>
+      </div>
     </header>
 
     {appError ? <p className="app-error" role="alert">{appError}</p> : null}
