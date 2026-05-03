@@ -4,12 +4,12 @@ export interface DeleteConfirmationProps {
 }
 
 export const DeleteConfirmation = ({ onCancel, onConfirm }: DeleteConfirmationProps) => (
-  <div role="alert" aria-live="polite">
+  <div className="delete-confirm" role="alert" aria-live="polite">
     <p>Delete this note?</p>
-    <button type="button" onClick={onCancel}>
+    <button type="button" className="btn btn-ghost btn-sm" onClick={onCancel}>
       Cancel
     </button>
-    <button type="button" onClick={onConfirm}>
+    <button type="button" className="btn btn-danger btn-sm" onClick={onConfirm}>
       Delete permanently
     </button>
   </div>

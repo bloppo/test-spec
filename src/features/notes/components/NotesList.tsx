@@ -24,29 +24,43 @@ export const NotesList = ({
   const entries = mapNotesToListEntries(sortNotes(notes));
 
   return (
-    <ul aria-label="Saved notes">
+    <ul className="note-list" aria-label="Saved notes">
       {entries.map((entry) => {
+        const isSelected = selectedNoteId === entry.id;
         const isPendingDelete = deleteConfirmation?.noteId === entry.id;
 
         return (
-          <li key={entry.id}>
+          <li
+            key={entry.id}
+            className={`note-item${isSelected ? ' note-item--selected' : ''}`}
+          >
             <button
               type="button"
-              aria-pressed={selectedNoteId === entry.id}
+              className="note-item__btn"
+              aria-pressed={isSelected}
               onClick={() => onSelectNote(entry.id)}
             >
-              <strong>{entry.titlePreview}</strong>
-              <span>{entry.bodyPreview || 'No body text'}</span>
+              <strong className="note-item__title">{entry.titlePreview}</strong>
+              <span className="note-item__preview">
+                {entry.bodyPreview || 'No body text'}
+              </span>
             </button>
-            <button type="button" onClick={() => onRequestDelete(entry.id)}>
-              Remove
-            </button>
-            {isPendingDelete ? (
-              <DeleteConfirmation
-                onCancel={onCancelDelete}
-                onConfirm={() => onConfirmDelete(entry.id)}
-              />
-            ) : null}
+            <div className="note-item__actions">
+              {isPendingDelete ? (
+                <DeleteConfirmation
+                  onCancel={onCancelDelete}
+                  onConfirm={() => onConfirmDelete(entry.id)}
+                />
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-danger btn-sm"
+                  onClick={() => onRequestDelete(entry.id)}
+                >
+                  Remove
+                </button>
+              )}
+            </div>
           </li>
         );
       })}

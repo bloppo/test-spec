@@ -20,34 +20,44 @@ export const NoteEditor = ({
   const isEditMode = draft.sourceNoteId !== null;
 
   return (
-    <section aria-label="Note editor">
+    <section className="editor" aria-label="Note editor">
       <h2>{isEditMode ? 'Edit note' : 'New note'}</h2>
-      <div>
+
+      <div className="field-group">
         <label htmlFor="note-title">Title</label>
         <input
           id="note-title"
           name="title"
+          className="field-input"
           value={draft.title}
           onChange={(event) => onTitleChange(event.target.value)}
         />
       </div>
-      <div>
+
+      {validationError ? (
+        <p className="field-error" role="alert">
+          {validationError}
+        </p>
+      ) : null}
+
+      <div className="field-group">
         <label htmlFor="note-body">Body</label>
         <textarea
           id="note-body"
           name="body"
           rows={12}
+          className="field-input field-textarea"
           value={draft.body}
           onChange={(event) => onBodyChange(event.target.value)}
         />
       </div>
-      {validationError ? <p role="alert">{validationError}</p> : null}
-      <div>
-        <button type="button" onClick={onSave}>
+
+      <div className="editor-actions">
+        <button type="button" className="btn btn-primary" onClick={onSave}>
           {isEditMode ? 'Update note' : 'Save note'}
         </button>
         {isEditMode ? (
-          <button type="button" onClick={onDelete}>
+          <button type="button" className="btn btn-danger" onClick={onDelete}>
             Delete note
           </button>
         ) : null}

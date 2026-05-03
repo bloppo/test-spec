@@ -2,6 +2,7 @@ import type { DeletionConfirmation, Note, NoteDraft } from '../model/note';
 import { EmptyState } from './EmptyState';
 import { NoteEditor } from './NoteEditor';
 import { NotesList } from './NotesList';
+import { DateTimeDisplay } from './DateTimeDisplay';
 
 export interface NotesWorkspaceProps {
   notes: Note[];
@@ -36,19 +37,22 @@ export const NotesWorkspace = ({
   onCancelDelete,
   onConfirmDelete,
 }: NotesWorkspaceProps) => (
-  <main>
-    <header>
-      <h1>Small Notes App</h1>
-      <button type="button" onClick={onCreateNote}>
-        New note
+  <div className="app">
+    <header className="app-header">
+      <div className="app-header__content">
+        <h1>Notes</h1>
+        <DateTimeDisplay />
+      </div>
+      <button type="button" className="btn btn-primary btn-sm" onClick={onCreateNote}>
+        + New note
       </button>
     </header>
 
-    {appError ? <p role="alert">{appError}</p> : null}
+    {appError ? <p className="app-error" role="alert">{appError}</p> : null}
 
-    <div>
-      <aside>
-        <h2>Notes</h2>
+    <div className="workspace">
+      <aside className="panel">
+        <p className="list-heading">All notes</p>
         {notes.length === 0 ? (
           <EmptyState onCreateNote={onCreateNote} />
         ) : (
@@ -64,18 +68,20 @@ export const NotesWorkspace = ({
         )}
       </aside>
 
-      <NoteEditor
-        draft={draft}
-        validationError={validationError}
-        onTitleChange={onTitleChange}
-        onBodyChange={onBodyChange}
-        onSave={onSaveNote}
-        onDelete={() => {
-          if (draft.sourceNoteId) {
-            onRequestDelete(draft.sourceNoteId);
-          }
-        }}
-      />
+      <section className="panel panel-editor">
+        <NoteEditor
+          draft={draft}
+          validationError={validationError}
+          onTitleChange={onTitleChange}
+          onBodyChange={onBodyChange}
+          onSave={onSaveNote}
+          onDelete={() => {
+            if (draft.sourceNoteId) {
+              onRequestDelete(draft.sourceNoteId);
+            }
+          }}
+        />
+      </section>
     </div>
-  </main>
+  </div>
 );

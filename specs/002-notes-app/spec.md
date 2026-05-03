@@ -2,7 +2,7 @@
 
 **Feature Branch**: `002-notes-app`  
 **Created**: 2026-05-02  
-**Status**: Draft  
+**Status**: Approved  
 **Input**: User description: "Build a very small notes app for one user. The user can create a note, edit a note, delete a note, and view a list of all notes. Each note has a title and body. The main goal is to make capturing and updating simple notes fast and easy."
 
 ## Clarifications
@@ -41,7 +41,7 @@ As the sole user, I can view a list of all notes and open any saved note so I ca
 1. **Given** multiple notes exist, **When** the user opens the notes list, **Then** all notes are shown in a consistent order with enough information to identify each one.
 2. **Given** no notes exist yet, **When** the user opens the app, **Then** the app shows an empty state that makes it clear there are no notes and how to create the first one.
 3. **Given** one or more notes were previously saved, **When** the user closes and reopens the app on the same device and in the same browser, **Then** those notes remain available in the notes list.
-
+4. **Given** the notes list and editor are visible, **When** the user views the screen on desktop or mobile widths, **Then** spacing, typography, and visual grouping make primary actions and note content easy to scan without confusion.
 ---
 
 ### User Story 3 - Update an Existing Note (Priority: P3)
@@ -56,7 +56,7 @@ As the sole user, I can edit an existing note so I can keep my saved information
 
 1. **Given** an existing note, **When** the user changes the title or body and saves, **Then** the note keeps the same identity and shows the updated content wherever it appears.
 2. **Given** an existing note is being edited, **When** the save cannot be completed, **Then** the previously saved note remains unchanged and the unsaved edits remain visible so the user can retry.
-
+3. **Given** the user is editing a note, **When** they focus title/body fields and action buttons, **Then** the interface provides clear visual states for focus, primary action, and destructive action.
 ---
 
 ### User Story 4 - Remove an Unneeded Note (Priority: P4)
@@ -81,6 +81,10 @@ As the sole user, I can delete a note I no longer need so the list stays relevan
 - The user closes and reopens the app; previously saved notes must remain available on the same device and in the same browser.
 - The user deletes the note they are currently viewing or editing.
 - A save, load, or delete action fails temporarily; the app must show a clear error without silently losing saved or unsaved content.
+- Very long titles and multi-line bodies must remain readable without breaking layout.
+- On narrow screens, the interface must remain usable without horizontal scrolling.
+- Validation and error messages must be visually distinct from normal helper text.
+- Selected note state must remain visually distinguishable from non-selected notes.
 
 ## Requirements *(mandatory)*
 
@@ -98,6 +102,10 @@ As the sole user, I can delete a note I no longer need so the list stays relevan
 - **FR-010**: The app MUST provide a clear empty state when no notes exist.
 - **FR-011**: The app MUST present notes in a consistent default order that helps the user quickly find recently updated notes.
 - **FR-012**: The app MUST keep scope limited to one user and MUST NOT require account management, sharing, or collaboration for this feature.
+- **FR-013**: The app MUST present a clear visual hierarchy that separates note list, editor, and actions.
+- **FR-014**: The app MUST provide distinct visual states for primary actions, destructive actions, selected notes, and focused form fields.
+- **FR-015**: The app MUST remain usable at common small-screen widths (down to 320px) without horizontal scrolling.
+- **FR-016**: The app MUST keep note content readable by handling long titles and multi-line bodies without overlapping or clipping critical controls.
 
 ### Interface and Compatibility Requirements *(mandatory)*
 
@@ -107,6 +115,7 @@ As the sole user, I can delete a note I no longer need so the list stays relevan
 - **IC-004**: The note deletion interface contract MUST require explicit confirmation before removal, remove the note from all visible note views after confirmation, and leave the note unchanged if deletion is canceled or fails.
 - **IC-005**: Any future change to required note fields, note ordering, or deletion behavior MUST document user impact and backward compatibility expectations before implementation.
 - **IC-006**: Any future breaking change to existing saved-note behavior MUST include migration guidance before release.
+- **IC-007**: Any future change to layout, visual states, or responsive behavior MUST preserve readability, focus visibility, and action clarity for create/edit/delete flows.
 
 ### Key Entities *(include if feature involves data)*
 
@@ -115,6 +124,9 @@ As the sole user, I can delete a note I no longer need so the list stays relevan
 - **Deletion Confirmation**: The explicit user decision that distinguishes canceling a removal from permanently removing a note.
 
 ## Success Criteria *(mandatory)*
+- **SC-007**: In usability testing, the user can identify the primary save/update action and destructive delete action in under 3 seconds in at least 95% of attempts.
+- **SC-008**: In acceptance testing at 320px, 768px, and desktop widths, 100% of core flows (create, list/open, edit, delete) complete without horizontal scrolling or hidden critical controls.
+- **SC-009**: In accessibility-focused checks, 100% of interactive controls show a visible focus state and validation errors are visually distinguishable from non-error text.
 
 ### Measurable Outcomes
 
@@ -133,6 +145,7 @@ As the sole user, I can delete a note I no longer need so the list stays relevan
 - Saved notes persist locally on the same device and in the same browser; cloud sync, cross-device access, and backup are out of scope.
 - The default note list order is most recently updated first.
 - Deletion is permanent after confirmation; restore, archive, and version history are out of scope for this feature.
+- The visual refresh prioritizes clarity and usability over branding customization in this version.
 
 ## Constitution Alignment Checklist *(mandatory)*
 
