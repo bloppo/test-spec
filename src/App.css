@@ -55,6 +55,34 @@
   color: var(--color-muted);
 }
 
+/* ─── Legal pages ─────────────────────────────────────────────────── */
+.legal-page {
+  margin: 0 auto;
+  padding: 24px;
+  width: min(920px, 100%);
+}
+
+.legal-page h1 {
+  margin-bottom: 12px;
+}
+
+.legal-page__content {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+}
+
+.legal-page__content pre {
+  margin: 0;
+  white-space: pre-wrap;
+  line-height: 1.55;
+}
+
+.legal-page__error {
+  color: var(--color-danger);
+}
+
 /* ─── App shell ─────────────────────────────────────────────────── */
 .app {
   min-height: 100dvh;
@@ -409,6 +437,10 @@
 
   .app-header-nav__link {
     font-size: 13px;
+  }
+
+  .legal-page {
+    padding: 16px;
   }
 
   .workspace {

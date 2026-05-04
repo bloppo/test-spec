@@ -1,13 +1,23 @@
-import { BrowserRouter, Route, Routes, Navigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { BrowserRouter, Route, Routes, Navigate, useLocation } from 'react-router-dom';
 import { NotesPage } from '../../notes/pages/NotesPage';
 import { AppShell } from '../components/AppShell';
 import { NAVIGATION_ROUTES } from '../routes';
 import { TermsOfService } from '../../legal/components/TermsOfService';
 import { PrivacyPolicy } from '../../legal/components/PrivacyPolicy';
+import { logUnknownRoute } from '../utils/routeLogger';
 
 const AboutPlaceholder = () => <section className="route-placeholder">About page coming in the next phase.</section>;
 
-const NotFoundRedirect = () => <Navigate to={NAVIGATION_ROUTES.NOTES} replace />;
+const NotFoundRedirect = () => {
+  const location = useLocation();
+
+  useEffect(() => {
+    logUnknownRoute(location.pathname);
+  }, [location.pathname]);
+
+  return <Navigate to={NAVIGATION_ROUTES.NOTES} replace />;
+};
 
 export const AppRouter = () => (
   <BrowserRouter>

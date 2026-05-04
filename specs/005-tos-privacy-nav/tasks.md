@@ -103,15 +103,15 @@
 
 ### Tests for User Story 3 (REQUIRED) ⚠️
 
-- [ ] T028 [P] [US3] Write integration test for cross-page navigation in `tests/integration/cross-page-nav.test.tsx` (navigate: Notes → Privacy → About → ToS → Notes; verify each loads correctly; verify header active state updates)
-- [ ] T029 [P] [US3] Write integration test for header consistency in `tests/integration/header-consistency.test.tsx` (verify header layout/styling consistent across all four pages; all four links visible on each page)
-- [ ] T030 [US3] Write integration test for Notes functionality preservation in `tests/integration/notes-functionality-preserved.test.tsx` (navigate to Notes from ToS; verify notes features work unchanged)
+- [x] T028 [P] [US3] Write integration test for cross-page navigation in `tests/integration/cross-page-nav.test.tsx` (navigate: Notes → Privacy → About → ToS → Notes; verify each loads correctly; verify header active state updates)
+- [x] T029 [P] [US3] Write integration test for header consistency in `tests/integration/header-consistency.test.tsx` (verify header layout/styling consistent across all four pages; all four links visible on each page)
+- [x] T030 [US3] Write integration test for Notes functionality preservation in `tests/integration/notes-functionality-preserved.test.tsx` (navigate to Notes from ToS; verify notes features work unchanged)
 
 ### Implementation for User Story 3
 
-- [ ] T031 [US3] Refactor Header component to fetch active route state in `src/features/navigation/components/Header.tsx` (use React Router useLocation hook to track current page; update active states dynamically)
-- [ ] T032 [US3] Add CSS styling for header link active states in `src/features/navigation/components/Header.css` (visual indicator for current page)
-- [ ] T033 [US3] Test and verify existing navigation (Notes, About) still works unchanged after header refactor
+- [x] T031 [US3] Refactor Header component to fetch active route state in `src/features/navigation/components/Header.tsx` (use React Router useLocation hook to track current page; update active states dynamically)
+- [x] T032 [US3] Add CSS styling for header link active states in `src/features/navigation/components/Header.css` (visual indicator for current page)
+- [x] T033 [US3] Test and verify existing navigation (Notes, About) still works unchanged after header refactor
 
 **Checkpoint**: All four pages accessible via header; navigation is consistent; existing functionality preserved
 
@@ -125,15 +125,15 @@
 
 ### Tests for User Story 4 (REQUIRED) ⚠️
 
-- [ ] T034 [P] [US4] Write contract test for unknown route handling in `tests/contract/unknown-route-redirect.contract.test.tsx` (navigate to `/invalid`, `/random`, `/nonexistent`; verify redirect to `/notes`)
-- [ ] T035 [P] [US4] Write integration test for route fallback behavior in `tests/integration/route-fallback.test.tsx` (attempt invalid routes; verify Notes page loads; verify navigation links still functional)
-- [ ] T036 [US4] Write edge case test for root path redirect in `tests/integration/root-path-behavior.test.tsx` (verify `/` still redirects to `/notes` or shows Notes page)
+- [x] T034 [P] [US4] Write contract test for unknown route handling in `tests/contract/unknown-route-redirect.contract.test.tsx` (navigate to `/invalid`, `/random`, `/nonexistent`; verify redirect to `/notes`)
+- [x] T035 [P] [US4] Write integration test for route fallback behavior in `tests/integration/route-fallback.test.tsx` (attempt invalid routes; verify Notes page loads; verify navigation links still functional)
+- [x] T036 [US4] Write edge case test for root path redirect in `tests/integration/root-path-behavior.test.tsx` (verify `/` still redirects to `/notes` or shows Notes page)
 
 ### Implementation for User Story 4
 
-- [ ] T037 [US4] Verify route fallback handler in `src/App.tsx` properly catches unknown routes and redirects to `/notes` (review/enhance React Router configuration from Phase 2)
-- [ ] T038 [US4] Test edge cases: visit `/invalid`, then click Notes link; verify Notes loads. Visit `/tos`, enter invalid URL, verify redirect to `/notes`. Verify existing redirect behavior unchanged.
-- [ ] T039 [US4] Add error logging for unknown route attempts in `src/features/navigation/utils/routeLogger.ts` (log invalid routes for debugging; no user-facing changes)
+- [x] T037 [US4] Verify route fallback handler in `src/App.tsx` properly catches unknown routes and redirects to `/notes` (review/enhance React Router configuration from Phase 2)
+- [x] T038 [US4] Test edge cases: visit `/invalid`, then click Notes link; verify Notes loads. Visit `/tos`, enter invalid URL, verify redirect to `/notes`. Verify existing redirect behavior unchanged.
+- [x] T039 [US4] Add error logging for unknown route attempts in `src/features/navigation/utils/routeLogger.ts` (log invalid routes for debugging; no user-facing changes)
 
 **Checkpoint**: All edge cases handled; routing system robust; no regressions in existing behavior
 
@@ -145,15 +145,15 @@
 
 **Checkpoint Goal**: Feature complete, tested, documented, and ready for production
 
-- [ ] T040 [P] Run all contract tests to verify nav link functionality across pages in `tests/contract/` (ensure T010-T036 all pass)
-- [ ] T041 [P] Run all integration tests to verify end-to-end flows across pages in `tests/integration/` (ensure T013, T022, T028-T030, T035-T036 all pass)
-- [ ] T042 [P] Add unit tests for content loader and utility functions in `tests/unit/content-loader.test.ts` (test markdown parsing, error handling)
-- [ ] T043 [P] Update existing unit tests to verify no regressions in Notes or About functionality
+- [x] T040 [P] Run all contract tests to verify nav link functionality across pages in `tests/contract/` (ensure T010-T036 all pass)
+- [x] T041 [P] Run all integration tests to verify end-to-end flows across pages in `tests/integration/` (ensure T013, T022, T028-T030, T035-T036 all pass)
+- [x] T042 [P] Add unit tests for content loader and utility functions in `tests/unit/content-loader.test.ts` (test markdown parsing, error handling)
+- [x] T043 [P] Update existing unit tests to verify no regressions in Notes or About functionality
 - [ ] T044 Verify header CSS/layout responsive on desktop, tablet, mobile in `src/features/navigation/components/Header.css` (no layout shifts; all four links visible on narrow widths)
-- [ ] T045 Create documentation for adding future legal pages in `specs/005-tos-privacy-nav/IMPLEMENTATION_NOTES.md` (how-to guide for extending pattern to new pages)
-- [ ] T046 Update feature README at `specs/005-tos-privacy-nav/README.md` (summary of implementation, routing structure, component hierarchy)
+- [x] T045 Create documentation for adding future legal pages in `specs/005-tos-privacy-nav/IMPLEMENTATION_NOTES.md` (how-to guide for extending pattern to new pages)
+- [x] T046 Update feature README at `specs/005-tos-privacy-nav/README.md` (summary of implementation, routing structure, component hierarchy)
 - [ ] T047 Verify rollback safety: test git revert of feature branch; ensure all routes and components cleanly removed
-- [ ] T048 Run final validation: open app → click Notes → click ToS → click Privacy → click About → refresh on Privacy → verify all steps work
+- [x] T048 Run final validation: open app → click Notes → click ToS → click Privacy → click About → refresh on Privacy → verify all steps work
 
 ---
 
