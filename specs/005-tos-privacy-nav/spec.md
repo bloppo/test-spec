@@ -61,13 +61,13 @@ User enters an invalid URL or tries to navigate to a route that doesn't exist. S
 
 **Why this priority**: System robustness - ensures new routing doesn't break existing redirect behavior for unknown routes.
 
-**Independent Test**: Can be fully tested by attempting navigation to non-existent routes (e.g., `/invalid`, `/unknown`) and verifying redirect to `/notes` works as before.
+**Independent Test**: Can be fully tested by attempting navigation to non-existent routes (e.g., `/invalid`, `/unknown`) and verifying redirect to `/` (root, which maps to Notes) works as before.
 
 **Acceptance Scenarios**:
 
-1. **Given** user navigates to invalid route `/invalid`, **When** page loads, **Then** system redirects to `/notes` (home page)
-2. **Given** user navigates to `/random-route`, **When** page loads, **Then** system redirects to `/notes` and Notes functionality is available
-3. **Given** user is on `/about`, **When** user refreshes using browser back button to non-existent route, **Then** system redirects to `/notes`
+1. **Given** user navigates to invalid route `/invalid`, **When** page loads, **Then** system redirects to `/` (root — maps to Notes home page)
+2. **Given** user navigates to `/random-route`, **When** page loads, **Then** system redirects to `/` and Notes functionality is available
+3. **Given** user is on `/about`, **When** user refreshes using browser back button to non-existent route, **Then** system redirects to `/`
 
 ---
 
@@ -89,7 +89,7 @@ User enters an invalid URL or tries to navigate to a route that doesn't exist. S
 - **FR-005**: Navigation links MUST maintain consistent formatting and styling with existing "Notes" and "About" links
 - **FR-006**: System MUST preserve existing Notes page functionality at `/notes` (unchanged from before)
 - **FR-007**: System MUST preserve existing About page functionality at `/about` (unchanged from before)
-- **FR-008**: System MUST redirect unknown/invalid routes to `/notes` (unchanged from before)
+- **FR-008**: System MUST redirect unknown/invalid routes to `/` root (unchanged from before)
 - **FR-009**: Direct URL navigation to `/tos` must load and render Terms of Service content correctly
 - **FR-010**: Direct URL navigation to `/privacy` must load and render Privacy Policy content correctly
 - **FR-011**: Browser refresh on `/tos` or `/privacy` must maintain correct page and content
@@ -101,13 +101,13 @@ User enters an invalid URL or tries to navigate to a route that doesn't exist. S
 - **IC-001**: Header Navigation Contract
   - **Input**: User clicks navigation link (element selector or navigation target)
   - **Output**: Page navigates to target route; content loads; header updates to reflect current page
-  - **Error Behavior**: If route is invalid, system silently redirects to `/notes`
+  - **Error Behavior**: If route is invalid, system silently redirects to `/` root
   - **Backward Compatibility**: Existing "Notes" and "About" links must continue to work identically; no breaking changes to navigation API
 
 - **IC-002**: Route Handler Contract
   - **Input**: Browser requests `/tos`, `/privacy`, `/notes`, `/about`, or invalid route
   - **Output**: Correct component renders; content displays; no errors
-  - **Error Behavior**: Invalid routes redirect to `/notes`
+  - **Error Behavior**: Invalid routes redirect to `/` root
   - **Backward Compatibility**: All existing routes (`/notes`, `/about`, `/`) continue to function as before; no changes to route signature
 
 - **IC-003**: Direct Load/Refresh Contract
@@ -132,7 +132,7 @@ User enters an invalid URL or tries to navigate to a route that doesn't exist. S
 - **SC-003**: Direct URL navigation to `/tos` or `/privacy` loads correct content within 2 seconds
 - **SC-004**: Page refresh on `/tos` or `/privacy` maintains correct page content with no blank screens or routing errors
 - **SC-005**: All acceptance scenarios from User Stories pass in integration tests
-- **SC-006**: 100% of unknown routes (`/invalid`, `/random`, etc.) redirect to `/notes` without errors
+- **SC-006**: 100% of unknown routes (`/invalid`, `/random`, etc.) redirect to `/` root without errors
 - **SC-007**: Existing Notes and About functionality operates identically to pre-feature behavior (no regressions)
 - **SC-008**: Header navigation links maintain visual consistency with existing design; no layout shifts when legal page links added
 

@@ -24,3 +24,6 @@ Both pages are rendered through shared navigation and route infrastructure.
 Unknown paths are redirected to the Notes home route (`/`) in `AppRouter`.
 Route attempts are logged via `src/features/navigation/utils/routeLogger.ts`.
 
+## Dependency Notes
+
+**React Router upgrade (v6 → v7)**: During the 005 implementation, `react-router-dom` was upgraded from v6 to v7 (`react-router-dom@^7.14.2`). The routing API is broadly compatible, but the v7 package exports and future-flag conventions differ. If you see import or API errors referencing `react-router-dom`, confirm you are on v7+ via `npm list react-router-dom`.

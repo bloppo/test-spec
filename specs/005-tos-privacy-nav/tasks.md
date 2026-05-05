@@ -32,10 +32,10 @@
 
 - [x] T004 Implement React Router setup for new legal routes in `src/App.tsx` (add route configuration for `/tos`, `/privacy` with route fallback to `/notes`)
 - [x] T005 Create Header component type definitions in `src/features/navigation/types/nav.ts` (HeaderLink type with label, path, active state)
-- [x] T006 [P] Create Header component with static navigation links in `src/features/navigation/components/Header.tsx` (Notes, About, ToS, Privacy labels; all inactive initially)
+- [x] T006 [P] Create Header component with static navigation links in `src/features/navigation/components/AppHeaderNav.tsx` (Notes, About, ToS, Privacy labels; all inactive initially)
 - [x] T007 [P] Create legal page component shells in `src/features/legal/components/TermsOfService.tsx` and `PrivacyPolicy.tsx` (placeholder content)
 - [x] T008 [P] Create static content data files at `src/features/legal/content/tos.md` and `privacy.md` (sample legal text for testing)
-- [x] T009 Setup error boundary or fallback route handler to redirect unknown routes to `/notes` in `src/App.tsx`
+- [x] T009 Setup error boundary or fallback route handler to redirect unknown routes to `/` root in `src/App.tsx`
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
@@ -61,8 +61,8 @@
 - [x] T014 [P] [US1] Load and parse ToS content from markdown in `src/features/legal/content/tos.md` (create parser utility at `src/features/legal/utils/contentLoader.ts`)
 - [x] T015 [P] [US1] Implement TermsOfService component layout in `src/features/legal/components/TermsOfService.tsx` (render ToS content, title, styling)
 - [x] T016 [US1] Add TermsOfService route to React Router in `src/App.tsx` (map `/tos` to TermsOfService component)
-- [x] T017 [US1] Add active state logic to Header component in `src/features/navigation/components/Header.tsx` (highlight "Terms of Service" link when on `/tos`)
-- [x] T018 [US1] Add `/tos` link to Header navigation in `src/features/navigation/components/Header.tsx` (label: "Terms of Service", path: "/tos")
+- [x] T017 [US1] Add active state logic to Header component in `src/features/navigation/components/AppHeaderNav.tsx` (highlight "Terms of Service" link when on `/tos`)
+- [x] T018 [US1] Add `/tos` link to Header navigation in `src/features/navigation/components/AppHeaderNav.tsx` (label: "Terms of Service", path: "/tos")
 
 **Checkpoint**: User Story 1 is fully functional and independently testable - can deploy ToS page with header link
 
@@ -88,8 +88,8 @@
 - [x] T023 [P] [US2] Load and parse Privacy content from markdown in `src/features/legal/content/privacy.md` (reuse contentLoader utility from US1)
 - [x] T024 [P] [US2] Implement PrivacyPolicy component layout in `src/features/legal/components/PrivacyPolicy.tsx` (render Privacy content, title, styling)
 - [x] T025 [US2] Add PrivacyPolicy route to React Router in `src/App.tsx` (map `/privacy` to PrivacyPolicy component)
-- [x] T026 [US2] Add active state logic for Privacy link in `src/features/navigation/components/Header.tsx` (highlight "Privacy Policy" link when on `/privacy`)
-- [x] T027 [US2] Add `/privacy` link to Header navigation in `src/features/navigation/components/Header.tsx` (label: "Privacy Policy", path: "/privacy")
+- [x] T026 [US2] Add active state logic for Privacy link in `src/features/navigation/components/AppHeaderNav.tsx` (highlight "Privacy Policy" link when on `/privacy`)
+- [x] T027 [US2] Add `/privacy` link to Header navigation in `src/features/navigation/components/AppHeaderNav.tsx` (label: "Privacy Policy", path: "/privacy")
 
 **Checkpoint**: User Stories 1 AND 2 are both fully functional - both legal pages accessible via header and direct URL
 
@@ -109,7 +109,7 @@
 
 ### Implementation for User Story 3
 
-- [x] T031 [US3] Refactor Header component to fetch active route state in `src/features/navigation/components/Header.tsx` (use React Router useLocation hook to track current page; update active states dynamically)
+- [x] T031 [US3] Refactor Header component to fetch active route state in `src/features/navigation/components/AppHeaderNav.tsx` (use React Router useLocation hook to track current page; update active states dynamically)
 - [x] T032 [US3] Add CSS styling for header link active states in `src/features/navigation/components/Header.css` (visual indicator for current page)
 - [x] T033 [US3] Test and verify existing navigation (Notes, About) still works unchanged after header refactor
 
@@ -335,7 +335,7 @@ Each task group maps to acceptance scenarios from spec.md:
 
 **Examples in this plan**:
 - ✅ `- [ ] T001 Create legal pages feature directory structure at src/features/legal/` (Setup, no parallelization needed)
-- ✅ `- [ ] T006 [P] Create Header component with static navigation links in src/features/navigation/components/Header.tsx` (Setup, parallelizable)
+- ✅ `- [ ] T006 [P] Create Header component with static navigation links in src/features/navigation/components/AppHeaderNav.tsx` (Setup, parallelizable)
 - ✅ `- [ ] T010 [P] [US1] Write contract test for Header Navigation to /tos in tests/contract/header-nav-tos.contract.test.tsx` (US1 test, parallelizable)
 - ✅ `- [ ] T016 [US1] Add TermsOfService route to React Router in src/App.tsx` (US1 implementation, depends on earlier tasks)
 

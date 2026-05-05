@@ -5,6 +5,8 @@ import { AppShell } from '../components/AppShell';
 import { NAVIGATION_ROUTES } from '../routes';
 import { TermsOfService } from '../../legal/components/TermsOfService';
 import { PrivacyPolicy } from '../../legal/components/PrivacyPolicy';
+import { WeatherReportPage } from '../../weather/pages/WeatherReportPage';
+import { MarkdownInspectorPage } from '../../markdown/pages/MarkdownInspectorPage';
 import { logUnknownRoute } from '../utils/routeLogger';
 
 const AboutPlaceholder = () => <section className="route-placeholder">About page coming in the next phase.</section>;
@@ -27,10 +29,11 @@ export const AppRouter = () => (
         <Route path={NAVIGATION_ROUTES.ABOUT} element={<AboutPlaceholder />} />
         <Route path={NAVIGATION_ROUTES.TOS} element={<TermsOfService />} />
         <Route path={NAVIGATION_ROUTES.PRIVACY} element={<PrivacyPolicy />} />
+        <Route path={NAVIGATION_ROUTES.WEATHER} element={<WeatherReportPage />} />
+        <Route path={NAVIGATION_ROUTES.MARKDOWN} element={<MarkdownInspectorPage />} />
         {/* Fallback route for unknown paths redirects to Notes */}
         <Route path="*" element={<NotFoundRedirect />} />
       </Route>
     </Routes>
   </BrowserRouter>
 );
-

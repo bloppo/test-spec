@@ -18,6 +18,11 @@ export const AppHeaderNav = () => (
     <NavLink className={getLinkClassName} to={NAVIGATION_ROUTES.PRIVACY}>
       Privacy Policy
     </NavLink>
+    <NavLink className={getLinkClassName} to={NAVIGATION_ROUTES.WEATHER}>
+      Weather
+    </NavLink>
+    <NavLink className={getLinkClassName} to={NAVIGATION_ROUTES.MARKDOWN}>
+      Markdown
+    </NavLink>
   </nav>
 );
-

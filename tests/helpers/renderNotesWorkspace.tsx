@@ -14,8 +14,14 @@ export const renderNotesWorkspace = ({
   replaceWindowLocalStorage(storage);
   window.history.pushState({}, 'Test route', route);
 
+  const rendered = render(<App />);
+
   return {
     storage,
-    ...render(<App />),
+    rerenderAtRoute: (nextRoute = window.location.pathname) => {
+      window.history.pushState({}, 'Test route', nextRoute);
+      rendered.rerender(<App />);
+    },
+    ...rendered,
   };
 };

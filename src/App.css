@@ -55,6 +55,246 @@
   color: var(--color-muted);
 }
 
+/* ─── Markdown Inspector page ───────────────────────────────────────── */
+.markdown-inspector {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: 16px 24px 0;
+}
+
+.markdown-inspector h1 {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.markdown-inspector__layout {
+  display: flex;
+  flex-direction: row;
+  flex: 1;
+  min-height: 0;
+  gap: 16px;
+}
+
+.markdown-editor-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.markdown-preview-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.markdown-editor {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 6px;
+}
+
+.markdown-editor__label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.markdown-editor__textarea {
+  flex: 1;
+  width: 100%;
+  resize: none;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 14px;
+  line-height: 1.6;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  min-height: 400px;
+}
+
+.markdown-editor__textarea:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.markdown-preview {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  overflow-y: auto;
+  min-height: 400px;
+}
+
+.preview--has-errors {
+  border-color: var(--color-danger);
+  outline: 2px solid var(--color-danger);
+  outline-offset: -1px;
+}
+
+.markdown-preview__alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  background: var(--color-danger-tint);
+  border: 1px solid var(--color-danger-border);
+  border-radius: var(--radius-sm);
+}
+
+.markdown-preview__alert-text {
+  flex: 1;
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.markdown-preview__alert-dismiss:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.markdown-preview__content {
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.markdown-preview__content h1,
+.markdown-preview__content h2,
+.markdown-preview__content h3,
+.markdown-preview__content h4,
+.markdown-preview__content h5,
+.markdown-preview__content h6 {
+  margin-top: 0.75em;
+  margin-bottom: 0.4em;
+  font-weight: 700;
+}
+
+.markdown-preview__content p {
+  margin-bottom: 0.75em;
+}
+
+.markdown-preview__content code {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+  padding: 1px 4px;
+  font-size: 0.9em;
+}
+
+.markdown-preview__content pre {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  overflow-x: auto;
+}
+
+.markdown-preview__content pre code {
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.markdown-preview__content blockquote {
+  border-left: 3px solid var(--color-border);
+  margin: 0 0 0.75em;
+  padding-left: 14px;
+  color: var(--color-muted);
+}
+
+.markdown-preview__content ul,
+.markdown-preview__content ol {
+  padding-left: 1.5em;
+  margin-bottom: 0.75em;
+}
+
+.markdown-preview__content a {
+  color: var(--color-primary);
+}
+
+/* ─── Weather page ─────────────────────────────────────────────────── */
+.weather-report-page {
+  padding: 24px;
+}
+
+.weather-report-page__content {
+  width: min(920px, 100%);
+  margin: 0 auto;
+}
+
+.weather-report-page__content h1 {
+  margin-bottom: 8px;
+}
+
+.weather-report-page__intro {
+  margin-bottom: 16px;
+  color: var(--color-muted);
+}
+
+.weather-report-panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+}
+
+.weather-report-panel__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.weather-report-panel__item {
+  margin: 0;
+  padding: 12px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.weather-report-panel__label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  margin-bottom: 6px;
+}
+
+.weather-report-panel__value {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.weather-report-panel__messages {
+  margin-top: 16px;
+  color: var(--color-muted);
+}
+
+.weather-report-panel__messages p {
+  margin: 0;
+}
+
 /* ─── Legal pages ─────────────────────────────────────────────────── */
 .legal-page {
   margin: 0 auto;
@@ -437,6 +677,10 @@
 
   .app-header-nav__link {
     font-size: 13px;
+  }
+
+  .weather-report-page {
+    padding: 16px;
   }
 
   .legal-page {
