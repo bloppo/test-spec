@@ -21,6 +21,18 @@ const NotFoundRedirect = () => {
   return <Navigate to={NAVIGATION_ROUTES.NOTES} replace />;
 };
 
+const WeatherLegacyRedirect = () => <Navigate to={NAVIGATION_ROUTES.WEATHER_PHOENIX} replace />;
+
+const WeatherWildcardRedirect = () => {
+  const location = useLocation();
+
+  useEffect(() => {
+    logUnknownRoute(location.pathname);
+  }, [location.pathname]);
+
+  return <Navigate to={NAVIGATION_ROUTES.NOTES} replace />;
+};
+
 export const AppRouter = () => (
   <BrowserRouter>
     <Routes>
@@ -29,7 +41,10 @@ export const AppRouter = () => (
         <Route path={NAVIGATION_ROUTES.ABOUT} element={<AboutPlaceholder />} />
         <Route path={NAVIGATION_ROUTES.TOS} element={<TermsOfService />} />
         <Route path={NAVIGATION_ROUTES.PRIVACY} element={<PrivacyPolicy />} />
-        <Route path={NAVIGATION_ROUTES.WEATHER} element={<WeatherReportPage />} />
+        <Route path={NAVIGATION_ROUTES.WEATHER_LEGACY} element={<WeatherLegacyRedirect />} />
+        <Route path={NAVIGATION_ROUTES.WEATHER_PHOENIX} element={<WeatherReportPage city="phoenix" />} />
+        <Route path={NAVIGATION_ROUTES.WEATHER_FLAGSTAFF} element={<WeatherReportPage city="flagstaff" />} />
+        <Route path={`${NAVIGATION_ROUTES.WEATHER_PREFIX}*`} element={<WeatherWildcardRedirect />} />
         <Route path={NAVIGATION_ROUTES.MARKDOWN} element={<MarkdownInspectorPage />} />
         {/* Fallback route for unknown paths redirects to Notes */}
         <Route path="*" element={<NotFoundRedirect />} />

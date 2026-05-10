@@ -1,8 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import App from '../../src/App';
-import { MockLocalStorage, replaceWindowLocalStorage } from '../helpers/localStorage';
+import { MockLocalStorage } from '../helpers/localStorage';
 import { makeNote, seedPersistedNotes } from '../helpers/notes';
+import { renderNotesWorkspace } from '../helpers/renderNotesWorkspace';
 
 describe('Integration: delete note flow', () => {
   it('supports cancel, failure, and confirmed deletion with selection fallback', async () => {
@@ -11,10 +11,9 @@ describe('Integration: delete note flow', () => {
       makeNote({ id: 'note-1', title: 'First', updatedAt: '2026-05-02T10:00:00.000Z' }),
       makeNote({ id: 'note-2', title: 'Second', updatedAt: '2026-05-02T09:00:00.000Z' }),
     ]);
-    replaceWindowLocalStorage(storage);
     const user = userEvent.setup();
 
-    render(<App />);
+    renderNotesWorkspace({ storage });
 
     await user.click(screen.getAllByRole('button', { name: 'Remove' })[0]);
     await user.click(screen.getByRole('button', { name: 'Cancel' }));

@@ -27,9 +27,17 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  position: relative;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
-.app-header-nav__link {
+.app-header-nav__dropdown {
+  position: relative;
+}
+
+.app-header-nav__link,
+.app-header-nav__trigger {
   color: var(--color-muted);
   text-decoration: none;
   font-size: 14px;
@@ -37,9 +45,16 @@
   padding: 6px 10px;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
+  background: transparent;
 }
 
-.app-header-nav__link:hover {
+.app-header-nav__trigger {
+  cursor: pointer;
+  font: inherit;
+}
+
+.app-header-nav__link:hover,
+.app-header-nav__trigger:hover {
   background: var(--color-bg);
   color: var(--color-text);
 }
@@ -48,6 +63,34 @@
   color: var(--color-primary);
   border-color: var(--color-primary);
   background: var(--color-primary-tint);
+}
+
+.app-header-nav__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 10;
+  width: min(240px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  padding: 8px;
+  margin: 0;
+  list-style: none;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+}
+
+.app-header-nav__panel-item + .app-header-nav__panel-item {
+  margin-top: 4px;
+}
+
+.app-header-nav__panel .app-header-nav__link {
+  display: block;
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .route-placeholder {
@@ -92,6 +135,14 @@
   flex-direction: column;
   min-height: 0;
   overflow-y: auto;
+}
+
+.markdown-graph-col {
+  flex: 1.2;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
 }
 
 .markdown-editor {
@@ -228,6 +279,85 @@
 
 .markdown-preview__content a {
   color: var(--color-primary);
+}
+
+.markdown-ast-graph,
+.markdown-node-details {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.markdown-ast-graph {
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.markdown-ast-graph__header {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.markdown-ast-graph__header h2,
+.markdown-node-details h2 {
+  font-size: 13px;
+  font-weight: 700;
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-muted);
+}
+
+.markdown-ast-graph__canvas {
+  flex: 1;
+  min-height: 240px;
+}
+
+.markdown-ast-graph__empty {
+  margin: 0;
+  padding: 18px 12px;
+  color: var(--color-muted);
+}
+
+.markdown-ast-graph__node--selected {
+  outline: 2px solid var(--color-primary);
+  border-radius: 6px;
+}
+
+.markdown-node-details {
+  padding: 10px 12px;
+}
+
+.markdown-node-details__empty {
+  margin: 8px 0 0;
+  color: var(--color-muted);
+}
+
+.markdown-node-details__header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.markdown-node-details__list {
+  margin: 10px 0 0;
+  display: grid;
+  gap: 8px;
+}
+
+.markdown-node-details__list dt {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  letter-spacing: 0.06em;
+}
+
+.markdown-node-details__list dd {
+  margin: 2px 0 0;
+  font-size: 14px;
 }
 
 /* ─── Weather page ─────────────────────────────────────────────────── */
@@ -665,6 +795,21 @@
 
 /* ─── Responsive breakpoint ───────────────────────────────────────── */
 @media (max-width: 640px) {
+  .markdown-inspector {
+    padding: 12px 16px 0;
+  }
+
+  .markdown-inspector__layout {
+    flex-direction: column;
+    overflow: auto;
+  }
+
+  .markdown-editor__textarea,
+  .markdown-preview,
+  .markdown-ast-graph {
+    min-height: 260px;
+  }
+
   .app-shell__header {
     padding: 10px 16px;
   }

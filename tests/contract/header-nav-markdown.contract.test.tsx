@@ -49,9 +49,10 @@ describe('Header Navigation to /markdown (Contract Test)', () => {
     expect(screen.getByRole('link', { name: 'About' })).toBeVisible();
     expect(screen.getByRole('link', { name: 'Terms of Service' })).toBeVisible();
     expect(screen.getByRole('link', { name: 'Privacy Policy' })).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Weather' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Weather' })).toBeVisible();
   });
 });
 
 export {};
+
 

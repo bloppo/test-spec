@@ -41,17 +41,21 @@ export const getContentByType = (type: 'tos' | 'privacy'): ContentData => {
  */
 const contentCache = new Map<string, ContentData>();
 
+export const getCachedContentSync = (type: 'tos' | 'privacy'): ContentData => {
+  if (contentCache.has(type)) {
+    return contentCache.get(type)!;
+  }
+
+  const content = getContentByType(type);
+  contentCache.set(type, content);
+  return content;
+};
+
 /**
  * Get cached content by type
  */
 export const getCachedContent = async (type: 'tos' | 'privacy'): Promise<ContentData> => {
-  if (contentCache.has(type)) {
-    return contentCache.get(type)!;
-  }
-  
-  const content = getContentByType(type);
-  contentCache.set(type, content);
-  return content;
+  return getCachedContentSync(type);
 };
 
 

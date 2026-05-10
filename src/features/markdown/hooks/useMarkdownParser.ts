@@ -1,6 +1,10 @@
 import { useState, useEffect } from 'react';
 import { marked } from 'marked';
-import type { MarkdownRenderResult, MarkdownParseError } from '../model/markdownTypes';
+import type {
+  MarkdownRenderResult,
+  MarkdownParseError,
+  MarkdownTokenMeta,
+} from '../model/markdownTypes';
 
 function preScan(raw: string): MarkdownParseError[] {
   const errors: MarkdownParseError[] = [];
@@ -18,24 +22,58 @@ function preScan(raw: string): MarkdownParseError[] {
 }
 
 export function parseMarkdown(raw: string): MarkdownRenderResult {
+  const emptyResponse: MarkdownRenderResult = {
+    html: '',
+    hasErrors: false,
+    errors: [],
+    lexerTokens: [],
+    parseMeta: {
+      tokenCount: 0,
+      malformed: false,
+      warningCount: 0,
+    },
+  };
+
   if (!raw) {
-    return { html: '', hasErrors: false, errors: [] };
+    return emptyResponse;
   }
 
   const preScanErrors = preScan(raw);
 
   try {
+    const lexerResult = marked.lexer(raw) as unknown;
+    const lexerTokens = Array.isArray(lexerResult) ? (lexerResult as MarkdownTokenMeta[]) : [];
     const result = marked.parse(raw);
     // marked.parse returns string | Promise<string>; in default (sync) mode it's a string
     const html = typeof result === 'string' ? result : '';
     const hasErrors = preScanErrors.length > 0;
-    return { html, hasErrors, errors: preScanErrors };
+    return {
+      html,
+      hasErrors,
+      errors: preScanErrors,
+      lexerTokens,
+      parseMeta: {
+        tokenCount: lexerTokens.length,
+        malformed: false,
+        warningCount: preScanErrors.length,
+      },
+    };
   } catch (err) {
     const error: MarkdownParseError = {
       message: err instanceof Error ? err.message : 'Unknown parse error',
       severity: 'error',
     };
-    return { html: '', hasErrors: true, errors: [...preScanErrors, error] };
+    return {
+      html: '',
+      hasErrors: true,
+      errors: [...preScanErrors, error],
+      lexerTokens: [],
+      parseMeta: {
+        tokenCount: 0,
+        malformed: true,
+        warningCount: preScanErrors.length,
+      },
+    };
   }
 }
 
@@ -48,4 +86,5 @@ export function useMarkdownParser(raw: string): MarkdownRenderResult {
 
   return result;
 }
+
 

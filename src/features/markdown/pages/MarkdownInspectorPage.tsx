@@ -1,8 +1,11 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { MarkdownEditor } from '../components/MarkdownEditor';
 import { MarkdownPreview } from '../components/MarkdownPreview';
+import { MarkdownAstGraph } from '../components/MarkdownAstGraph';
+import { MarkdownNodeDetails } from '../components/MarkdownNodeDetails';
 import { useDebounce } from '../hooks/useDebounce';
 import { useMarkdownParser } from '../hooks/useMarkdownParser';
+import { useMarkdownAstGraph } from '../hooks/useMarkdownAstGraph';
 
 export const MarkdownInspectorPage = () => {
   const [rawContent, setRawContent] = useState('');
@@ -11,6 +14,7 @@ export const MarkdownInspectorPage = () => {
 
   const debouncedContent = useDebounce(rawContent, 300);
   const parseResult = useMarkdownParser(debouncedContent);
+  const graphState = useMarkdownAstGraph(parseResult);
 
   // Reset dismissed state when a new (different) set of errors appears
   const prevErrorKeyRef = useRef<string>('');
@@ -51,10 +55,25 @@ export const MarkdownInspectorPage = () => {
             onDismiss={handleDismiss}
           />
         </div>
+        <div className="markdown-graph-col">
+          <MarkdownAstGraph
+            nodes={graphState.nodes}
+            edges={graphState.edges}
+            isEmpty={graphState.isEmpty}
+            onNodeSelect={graphState.selectNode}
+            onClearSelection={graphState.clearSelection}
+            onViewportChange={graphState.updateViewport}
+          />
+          <MarkdownNodeDetails
+            details={graphState.selectedNodeDetails}
+            onClearSelection={graphState.clearSelection}
+          />
+        </div>
       </div>
     </main>
   );
 };
+
 
 
 

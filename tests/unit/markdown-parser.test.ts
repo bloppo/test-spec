@@ -8,7 +8,17 @@ describe('parseMarkdown', () => {
   });
 
   it('returns empty result for an empty string', () => {
-    expect(parseMarkdown('')).toEqual({ html: '', hasErrors: false, errors: [] });
+    expect(parseMarkdown('')).toEqual({
+      html: '',
+      hasErrors: false,
+      errors: [],
+      lexerTokens: [],
+      parseMeta: {
+        tokenCount: 0,
+        malformed: false,
+        warningCount: 0,
+      },
+    });
   });
 
   it('returns rendered heading HTML for "# Hello" with no errors', () => {
@@ -18,6 +28,8 @@ describe('parseMarkdown', () => {
     expect(result.html).toContain('<h1');
     expect(result.html).toContain('Hello');
     expect(result.errors).toEqual([]);
+    expect(result.lexerTokens.length).toBeGreaterThan(0);
+    expect(result.parseMeta.tokenCount).toBe(result.lexerTokens.length);
   });
 
   it('renders bold and italic markdown without errors', () => {
@@ -35,6 +47,7 @@ describe('parseMarkdown', () => {
     expect(result.errors).toHaveLength(1);
     expect(result.errors[0].severity).toBe('warning');
     expect(result.errors[0].message).toMatch(/unclosed code fence/i);
+    expect(result.parseMeta.warningCount).toBe(1);
   });
 
   it('returns hasErrors false when code fence is properly closed', () => {
@@ -56,6 +69,7 @@ describe('parseMarkdown', () => {
     expect(result.errors).toHaveLength(1);
     expect(result.errors[0].severity).toBe('error');
     expect(result.errors[0].message).toContain('parse error from marked');
+    expect(result.parseMeta.malformed).toBe(true);
   });
 
   it('includes both pre-scan warning and thrown error when both occur', () => {
@@ -74,4 +88,5 @@ describe('parseMarkdown', () => {
 });
 
 export {};
+
 

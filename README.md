@@ -9,6 +9,7 @@ A tiny single-page notes app built with Vite, React, and TypeScript.
 - Edit an existing note while keeping the same note identity
 - Delete a note with confirmation
 - Persist notes locally in the same browser with `localStorage`
+- Open the Weather header disclosure and navigate to Phoenix or Flagstaff city reports
 
 ## Storage
 
@@ -67,8 +68,8 @@ tests/
 
 Feature planning artifacts live in:
 
-- `specs/002-notes-app/spec.md`
-- `specs/002-notes-app/plan.md`
-- `specs/002-notes-app/tasks.md`
-- `specs/002-notes-app/quickstart.md`
+- `specs/008-weather-city-dropdown/spec.md`
+- `specs/008-weather-city-dropdown/plan.md`
+- `specs/008-weather-city-dropdown/tasks.md`
+- `specs/008-weather-city-dropdown/quickstart.md`
 

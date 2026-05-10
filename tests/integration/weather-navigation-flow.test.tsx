@@ -9,10 +9,12 @@ describe('Integration: weather navigation flow', () => {
     const user = userEvent.setup();
     renderNotesWorkspace({ route });
 
-    await user.click(screen.getByRole('link', { name: 'Weather' }));
+    await user.click(screen.getByRole('button', { name: 'Weather' }));
+    await user.click(screen.getByRole('link', { name: 'Phoenix' }));
 
-    expect(await screen.findByRole('heading', { name: /weather report/i })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: /phoenix weather report/i })).toBeVisible();
     expect(screen.getByRole('navigation', { name: 'Primary' })).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Weather' })).toHaveClass('app-header-nav__link--active');
+    expect(screen.getByRole('button', { name: 'Weather' })).toHaveClass('app-header-nav__link--active');
   });
 });
+

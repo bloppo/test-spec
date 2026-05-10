@@ -1,24 +1,21 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import App from '../../src/App';
 import { NOTES_STORAGE_KEY } from '../../src/features/notes/storage/localNotesStorage';
-import { MockLocalStorage, replaceWindowLocalStorage } from '../helpers/localStorage';
+import { MockLocalStorage } from '../helpers/localStorage';
 import { makeNote, seedPersistedNotes } from '../helpers/notes';
+import { renderNotesWorkspace } from '../helpers/renderNotesWorkspace';
 
 describe('UI contract: update note', () => {
   it('updates the selected note with the same identity', async () => {
     const storage = new MockLocalStorage();
     const note = makeNote({ id: 'note-1', title: 'Original title', body: 'Original body' });
     seedPersistedNotes(storage, [note]);
-    replaceWindowLocalStorage(storage);
     const user = userEvent.setup();
 
-    render(<App />);
+    renderNotesWorkspace({ storage });
 
-    await user.clear(screen.getByLabelText('Title'));
-    await user.type(screen.getByLabelText('Title'), 'Updated title');
-    await user.clear(screen.getByLabelText('Body'));
-    await user.type(screen.getByLabelText('Body'), 'Updated body');
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Updated title' } });
+    fireEvent.change(screen.getByLabelText('Body'), { target: { value: 'Updated body' } });
     await user.click(screen.getByRole('button', { name: 'Update note' }));
 
     const persisted = JSON.parse(storage.raw(NOTES_STORAGE_KEY)!);
@@ -31,13 +28,11 @@ describe('UI contract: update note', () => {
   it('preserves unsaved edits when an update fails', async () => {
     const storage = new MockLocalStorage();
     seedPersistedNotes(storage, [makeNote({ id: 'note-1', title: 'Original title', body: 'Original body' })]);
-    replaceWindowLocalStorage(storage);
     const user = userEvent.setup();
 
-    render(<App />);
+    renderNotesWorkspace({ storage });
 
-    await user.clear(screen.getByLabelText('Body'));
-    await user.type(screen.getByLabelText('Body'), 'Unsaved update');
+    fireEvent.change(screen.getByLabelText('Body'), { target: { value: 'Unsaved update' } });
     storage.setFailure('setItem', true);
     await user.click(screen.getByRole('button', { name: 'Update note' }));
 

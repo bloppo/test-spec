@@ -3,7 +3,11 @@ export const NAVIGATION_ROUTES = {
   ABOUT: '/about',
   TOS: '/tos',
   PRIVACY: '/privacy',
-  WEATHER: '/weather',
+  WEATHER: '/weather/phoenix',
+  WEATHER_LEGACY: '/weather',
+  WEATHER_PHOENIX: '/weather/phoenix',
+  WEATHER_FLAGSTAFF: '/weather/flagstaff',
+  WEATHER_PREFIX: '/weather/',
   MARKDOWN: '/markdown',
 } as const;
 

@@ -12,6 +12,9 @@ describe('Markdown Route Rendering (Contract Test)', () => {
     expect(screen.getByRole('link', { name: 'Markdown' })).toHaveClass(
       'app-header-nav__link--active'
     );
+    expect(screen.getByLabelText(/markdown input/i)).toBeVisible();
+    expect(screen.getByRole('article', { name: /preview/i })).toBeVisible();
+    expect(screen.getByRole('region', { name: /ast graph/i })).toBeVisible();
   });
 });
 

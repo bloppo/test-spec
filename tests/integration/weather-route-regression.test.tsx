@@ -1,25 +1,24 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { NAVIGATION_ROUTES } from '../../src/features/navigation/routes';
 import { renderNotesWorkspace } from '../helpers/renderNotesWorkspace';
 
 describe('Integration: weather route regression', () => {
-  it('supports direct load and refresh on /weather', () => {
-    const { rerenderAtRoute } = renderNotesWorkspace({ route: NAVIGATION_ROUTES.WEATHER });
+  it('supports direct load and refresh on the canonical Phoenix weather route', () => {
+    const { rerenderAtRoute } = renderNotesWorkspace({ route: '/weather/phoenix' });
 
-    expect(screen.getByRole('heading', { name: /weather report/i })).toBeVisible();
-    expect(screen.getByText('Seattle, WA')).toBeVisible();
+    expect(screen.getByRole('heading', { name: /phoenix weather report/i })).toBeVisible();
+    expect(screen.getByText('Phoenix, AZ')).toBeVisible();
 
-    rerenderAtRoute(NAVIGATION_ROUTES.WEATHER);
+    rerenderAtRoute('/weather/phoenix');
 
-    expect(screen.getByRole('heading', { name: /weather report/i })).toBeVisible();
-    expect(screen.getByText('Seattle, WA')).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Weather' })).toHaveClass('app-header-nav__link--active');
+    expect(screen.getByRole('heading', { name: /phoenix weather report/i })).toBeVisible();
+    expect(screen.getByText('Phoenix, AZ')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Weather' })).toHaveClass('app-header-nav__link--active');
   });
 
   it('preserves existing route behavior while navigating across top-level pages', async () => {
     const user = userEvent.setup();
-    renderNotesWorkspace({ route: NAVIGATION_ROUTES.WEATHER });
+    renderNotesWorkspace({ route: '/weather/phoenix' });
 
     await user.click(screen.getByRole('link', { name: 'Notes' }));
     expect(await screen.findByRole('button', { name: 'Save note' })).toBeVisible();
@@ -33,7 +32,8 @@ describe('Integration: weather route regression', () => {
     await user.click(screen.getByRole('link', { name: 'Privacy Policy' }));
     expect(await screen.findByRole('heading', { name: 'Privacy Policy' })).toBeVisible();
 
-    await user.click(screen.getByRole('link', { name: 'Weather' }));
-    expect(await screen.findByRole('heading', { name: /weather report/i })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Weather' }));
+    await user.click(screen.getByRole('link', { name: 'Flagstaff' }));
+    expect(await screen.findByRole('heading', { name: /flagstaff weather report/i })).toBeVisible();
   });
 });

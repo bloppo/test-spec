@@ -1,18 +1,17 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import App from '../../src/App';
-import { MockLocalStorage, replaceWindowLocalStorage } from '../helpers/localStorage';
+import { MockLocalStorage } from '../helpers/localStorage';
+import { renderNotesWorkspace } from '../helpers/renderNotesWorkspace';
 
 describe('UI contract: create note', () => {
   it('creates a note and selects it after save', async () => {
     const storage = new MockLocalStorage();
-    replaceWindowLocalStorage(storage);
     const user = userEvent.setup();
 
-    render(<App />);
+    renderNotesWorkspace({ storage });
 
-    await user.type(screen.getByLabelText('Title'), 'Shopping list');
-    await user.type(screen.getByLabelText('Body'), 'Milk\nBread');
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Shopping list' } });
+    fireEvent.change(screen.getByLabelText('Body'), { target: { value: 'Milk\nBread' } });
     await user.click(screen.getByRole('button', { name: 'Save note' }));
 
     expect(screen.getByRole('button', { name: /Shopping list/i })).toBeInTheDocument();
@@ -22,13 +21,12 @@ describe('UI contract: create note', () => {
 
   it('blocks save with an empty title and preserves entered body text', async () => {
     const storage = new MockLocalStorage();
-    replaceWindowLocalStorage(storage);
     const user = userEvent.setup();
 
-    render(<App />);
+    renderNotesWorkspace({ storage });
 
-    await user.type(screen.getByLabelText('Title'), '   ');
-    await user.type(screen.getByLabelText('Body'), 'Keep this text');
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: '   ' } });
+    fireEvent.change(screen.getByLabelText('Body'), { target: { value: 'Keep this text' } });
     await user.click(screen.getByRole('button', { name: 'Save note' }));
 
     expect(screen.getByRole('alert')).toHaveTextContent('A title is required.');
