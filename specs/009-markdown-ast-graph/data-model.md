@@ -1,50 +1,81 @@
 ﻿# Phase 1 Data Model: Markdown AST Graph
+
 ## Entity: MarkdownDocument
-- **Purpose**: Current user-authored markdown input and derived version metadata.
+- **Purpose**: Current user-authored markdown input and the debounced content used to derive preview and graph output.
 - **Fields**:
   - `rawContent: string` (required)
   - `debouncedContent: string` (required)
   - `contentLength: number` (derived)
-  - `updatedAt: number` (epoch ms, derived)
+  - `updatedAt: number` (derived epoch ms)
 - **Validation**:
   - Accept empty string.
-  - Must remain source-of-truth for preview and graph derivations.
+  - Remains the source of truth for editor, preview, and graph behavior in both layouts.
+  - View changes must not mutate this entity.
+
 ## Entity: MarkdownAstNode
 - **Purpose**: Normalized structural unit derived from markdown tokens.
 - **Fields**:
   - `id: string` (required, deterministic path ID)
   - `parentId: string | null`
-  - `type: string` (required; heading, paragraph, list, list_item, blockquote, code, link, text, etc.)
-  - `depth: number` (required, root=0)
+  - `type: string` (required)
+  - `depth: number` (required, root = 0)
   - `order: number` (required, sibling order)
   - `summary: string` (required human-readable label)
   - `sourceFragment: string | null`
-  - `children: MarkdownAstNode[]` (normalized tree)
+  - `childIds: string[]` (required)
 - **Validation**:
   - IDs must be unique per render cycle.
   - `depth` must equal parent depth + 1 when `parentId` exists.
-  - `summary` must be non-empty fallback text if source is sparse.
+  - `summary` must provide non-empty fallback text when token text is sparse.
+
 ## Entity: AstRelationship
-- **Purpose**: Directed connection for graph rendering.
+- **Purpose**: Directed edge for graph rendering.
 - **Fields**:
-  - `id: string` (required, derived as `${parentId}->${childId}`)
-  - `source: string` (required, parent node id)
-  - `target: string` (required, child node id)
+  - `id: string` (required, derived as `${source}->${target}`)
+  - `source: string` (required)
+  - `target: string` (required)
   - `kind: 'parent-child'`
 - **Validation**:
   - `source` and `target` must reference existing node IDs.
-  - No self-loop relationships.
-## Entity: GraphViewState
-- **Purpose**: Interaction state for AST visualization.
+  - Self-loops are not allowed.
+
+## Entity: GraphLayoutMode
+- **Purpose**: Presentation mode for the markdown graph workspace.
 - **Fields**:
-  - `selectedNodeId: string | null`
-  - `viewport: { x: number; y: number; zoom: number }`
-  - `isEmpty: boolean`
+  - `mode: 'standard' | 'expanded'`
+  - `isDefault: boolean` (derived; true only for `standard` on initial load)
 - **Validation**:
-  - `selectedNodeId` must be null or point to an existing rendered node.
+  - Initial mode must be `standard`.
+  - Mode changes must be user initiated through explicit expand or return controls.
+
+## Entity: GraphViewportSnapshot
+- **Purpose**: Restorable viewport state for a specific graph workspace mode.
+- **Fields**:
+  - `mode: 'standard' | 'expanded'`
+  - `x: number`
+  - `y: number`
+  - `zoom: number`
+  - `capturedAt: number` (derived epoch ms)
+- **Validation**:
+  - Exactly one current snapshot is stored per mode.
+  - Values must remain within graph control limits.
+
+## Entity: GraphViewState
+- **Purpose**: User-facing interaction state for the AST visualization across both layouts.
+- **Fields**:
+  - `layoutMode: GraphLayoutMode['mode']`
+  - `selectedNodeId: string | null`
+  - `viewportByMode: Record<'standard' | 'expanded', GraphViewportSnapshot>`
+  - `isEmpty: boolean`
+  - `lastStableMode: GraphLayoutMode['mode']`
+- **Validation**:
+  - `selectedNodeId` must be null or reference an existing rendered node.
+  - Switching modes must preserve `selectedNodeId` when the node still exists after any graph refresh.
+  - Returning from expanded mode must restore the last stable standard snapshot.
   - Clearing selection must not modify `MarkdownDocument.rawContent`.
+
 ## Entity: NodeDetails
-- **Purpose**: User-visible inspection payload for selected node.
+- **Purpose**: User-visible inspection payload for the selected node in either layout.
 - **Fields**:
   - `nodeId: string`
   - `type: string`
@@ -53,16 +84,25 @@
   - `childCount: number`
 - **Validation**:
   - Present only when a valid node is selected.
-  - Must gracefully fallback when optional fragments are absent.
+  - Must remain available in standard and expanded views.
+  - Falls back gracefully when optional fragments are absent.
+
 ## Relationships
 - `MarkdownDocument` 1 -> many `MarkdownAstNode`
 - `MarkdownAstNode` 1 -> many `AstRelationship` (outbound to children)
 - `GraphViewState.selectedNodeId` 0..1 -> 1 `MarkdownAstNode`
-- `NodeDetails` derives from selected `MarkdownAstNode`
+- `GraphViewState.viewportByMode.standard` 1 -> 1 `GraphViewportSnapshot`
+- `GraphViewState.viewportByMode.expanded` 1 -> 1 `GraphViewportSnapshot`
+- `NodeDetails` derives from the selected `MarkdownAstNode`
+
 ## State Transitions
-1. **InputChanged**: User edits markdown -> `MarkdownDocument.rawContent` updated.
-2. **DebouncedReady**: Debounced content emitted -> parse/normalize cycle executes.
-3. **GraphDerived**: `MarkdownAstNode[]` + `AstRelationship[]` produced; `GraphViewState.isEmpty` recomputed.
-4. **NodeSelected**: User selects graph node -> `selectedNodeId` set; `NodeDetails` shown.
-5. **SelectionCleared**: User clears selection -> `selectedNodeId = null`; graph remains unchanged.
-6. **MalformedInputHandled**: Parser warning/error -> partial graph or empty graph retained; editor remains interactive.
+1. **InputChanged**: User edits markdown -> `MarkdownDocument.rawContent` updates immediately.
+2. **DebouncedReady**: Debounced content updates -> parse and graph derivation runs.
+3. **GraphDerived**: `MarkdownAstNode[]` and `AstRelationship[]` refresh -> `GraphViewState.isEmpty` is recomputed and selection is retained only if the node still exists.
+4. **NodeSelected**: User selects a node in standard or expanded mode -> `selectedNodeId` updates and `NodeDetails` becomes visible.
+5. **SelectionCleared**: User clears selection -> `selectedNodeId = null`; markdown content and layout mode do not change.
+6. **ExpandRequested**: User activates expand control in standard mode -> `layoutMode = 'expanded'`; selected node is preserved; expanded viewport is initialized from the current graph context if no newer expanded snapshot exists.
+7. **ExpandedViewportChanged**: User pans or zooms in expanded mode -> `viewportByMode.expanded` updates.
+8. **ReturnRequested**: User activates return control in expanded mode -> `layoutMode = 'standard'`; editor, preview, and graph layout are restored using the last stable standard snapshot.
+9. **MalformedInputHandled**: Parser warnings or partial failures occur -> safe partial or empty graph remains available in the current mode and the user still has a clear return path.
+10. **RepeatedToggleHandled**: User enters and exits expanded mode multiple times -> layout remains stable, controls stay singular, and graph state remains reusable.

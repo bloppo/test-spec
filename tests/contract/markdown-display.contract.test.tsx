@@ -137,12 +137,43 @@ describe('Markdown Display (Contract Test)', () => {
 
     expect(screen.getByText(/select a node to inspect ast details/i)).toBeVisible();
   });
+
+  // ── T008: US1 — Expand control visibility and full-page graph (FR-014..FR-016, IC-002, IC-004) ──
+
+  it('[T008] shows an expand graph control in standard mode (IC-004, FR-014)', () => {
+    render(<MarkdownInspectorPage />);
+    expect(screen.getByRole('button', { name: /expand graph/i })).toBeVisible();
+  });
+
+  it('[T008] renders full-page graph workspace and hides editor and preview when expanded (FR-015, IC-004)', () => {
+    render(<MarkdownInspectorPage />);
+
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: /expand graph/i }));
+    });
+
+    expect(screen.getByRole('button', { name: /return to standard/i })).toBeVisible();
+    expect(screen.getByRole('region', { name: /ast graph/i })).toBeVisible();
+    expect(screen.queryByLabelText(/markdown input/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('article', { name: /preview/i })).not.toBeInTheDocument();
+  });
+
+  it('[T008/T014] expand control is absent in expanded mode and return control is absent in standard mode (FR-016, mutual-exclusion guard)', () => {
+    render(<MarkdownInspectorPage />);
+
+    // Standard mode: Expand present, Return absent
+    expect(screen.getByRole('button', { name: /expand graph/i })).toBeVisible();
+    expect(screen.queryByRole('button', { name: /return to standard/i })).not.toBeInTheDocument();
+
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: /expand graph/i }));
+    });
+
+    // Expanded mode: Return present, Expand absent
+    expect(screen.getByRole('button', { name: /return to standard/i })).toBeVisible();
+    expect(screen.queryByRole('button', { name: /expand graph/i })).not.toBeInTheDocument();
+  });
 });
 
 export {};
-
-
-
-
-
 

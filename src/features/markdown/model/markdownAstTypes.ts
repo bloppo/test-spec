@@ -37,10 +37,30 @@ export interface GraphViewport {
   zoom: number;
 }
 
-export interface GraphViewState {
+/** Restorable viewport state for a specific graph workspace mode (data-model.md: GraphViewportSnapshot) */
+export interface GraphViewportSnapshot {
+  mode: 'standard' | 'expanded';
+  x: number;
+  y: number;
+  zoom: number;
+  /** epoch ms — derived at capture time */
+  capturedAt: number;
+}
+
+/** @deprecated use the expanded GraphViewState below */
+export interface GraphViewStateLegacy {
   selectedNodeId: string | null;
   viewport: GraphViewport;
   isEmpty: boolean;
+}
+
+/** Full view state per data-model.md — single source of truth for layout, selection, and viewports */
+export interface GraphViewState {
+  layoutMode: 'standard' | 'expanded';
+  selectedNodeId: string | null;
+  viewportByMode: Record<'standard' | 'expanded', GraphViewportSnapshot>;
+  isEmpty: boolean;
+  lastStableMode: 'standard' | 'expanded';
 }
 
 export interface MarkdownNodeDetailsModel {
@@ -56,4 +76,3 @@ export const DEFAULT_GRAPH_VIEWPORT: GraphViewport = {
   y: 0,
   zoom: 1,
 };
-

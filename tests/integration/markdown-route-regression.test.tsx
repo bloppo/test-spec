@@ -90,8 +90,89 @@ describe('Integration: markdown route regression', () => {
     expect(textarea).toHaveValue('fast typing check');
     expect(screen.getByRole('region', { name: /ast graph/i })).toBeVisible();
   });
+
+  // ── T016: US2 — Return restores standard layout; no content loss (FR-017, FR-018, FR-013) ──
+
+  it('[T016] return from expanded mode preserves markdown content exactly (FR-013, FR-018, IC-005)', () => {
+    vi.useFakeTimers();
+    renderNotesWorkspace({ route: NAVIGATION_ROUTES.MARKDOWN });
+
+    const textarea = screen.getByLabelText(/markdown input/i);
+    const expected = '# Preserved\n\nContent must survive the cycle.';
+
+    act(() => {
+      fireEvent.change(textarea, { target: { value: expected } });
+      vi.advanceTimersByTime(300);
+    });
+
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: /expand graph/i }));
+    });
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: /return to standard/i }));
+    });
+
+    expect(screen.getByLabelText(/markdown input/i)).toHaveValue(expected);
+    vi.useRealTimers();
+  });
+
+  it('[T016] standard layout defaults on load with no auto-expand and editor visible (FR-010, FR-013)', () => {
+    renderNotesWorkspace({ route: NAVIGATION_ROUTES.MARKDOWN });
+
+    expect(screen.getByLabelText(/markdown input/i)).toBeVisible();
+    expect(screen.queryByRole('button', { name: /return to standard/i })).not.toBeInTheDocument();
+  });
+
+  // ── T030: US4 — Editor and preview unaffected by view mode; malformed safe in both views ──
+
+  it('[T030] editor and preview are unaffected when switching view modes (FR-013, IC-001, IC-005)', () => {
+    vi.useFakeTimers();
+    renderNotesWorkspace({ route: NAVIGATION_ROUTES.MARKDOWN });
+
+    const textarea = screen.getByLabelText(/markdown input/i);
+    act(() => {
+      fireEvent.change(textarea, { target: { value: '# Test content' } });
+      vi.advanceTimersByTime(300);
+    });
+
+    const previewBefore = screen.getByRole('article', { name: /preview/i });
+    expect(previewBefore).toBeVisible();
+
+    // Expand and immediately return
+    act(() => { fireEvent.click(screen.getByRole('button', { name: /expand graph/i })); });
+    act(() => { fireEvent.click(screen.getByRole('button', { name: /return to standard/i })); });
+
+    // Editor and preview are restored and match original content
+    expect(screen.getByLabelText(/markdown input/i)).toHaveValue('# Test content');
+    expect(screen.getByRole('article', { name: /preview/i })).toBeVisible();
+    vi.useRealTimers();
+  });
+
+  it('[T030] malformed markdown is safe in both standard and expanded views (FR-009, IC-001)', () => {
+    vi.useFakeTimers();
+    renderNotesWorkspace({ route: NAVIGATION_ROUTES.MARKDOWN });
+
+    const textarea = screen.getByLabelText(/markdown input/i);
+    act(() => {
+      fireEvent.change(textarea, { target: { value: '```\nunclosed fence' } });
+      vi.advanceTimersByTime(300);
+    });
+
+    // Standard: error shown, graph still visible
+    expect(screen.getByRole('note')).toBeVisible();
+    expect(screen.getByRole('region', { name: /ast graph/i })).toBeVisible();
+
+    // Expand: still no crash, graph visible
+    act(() => { fireEvent.click(screen.getByRole('button', { name: /expand graph/i })); });
+    expect(screen.getByRole('region', { name: /ast graph/i })).toBeVisible();
+    expect(screen.getByRole('button', { name: /return to standard/i })).toBeVisible();
+
+    // Return: page recovers
+    act(() => { fireEvent.click(screen.getByRole('button', { name: /return to standard/i })); });
+    expect(screen.getByLabelText(/markdown input/i)).toBeVisible();
+    vi.useRealTimers();
+  });
 });
 
 export {};
-
 

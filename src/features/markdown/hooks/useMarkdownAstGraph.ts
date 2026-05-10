@@ -50,18 +50,31 @@ export interface MarkdownAstGraphState {
   viewport: GraphViewport;
   parseWarnings: number;
   malformed: boolean;
+  nodeMap: Map<string, MarkdownAstNode>;
   selectNode: (nodeId: string | null) => void;
   clearSelection: () => void;
   updateViewport: (nextViewport: Viewport) => void;
 }
 
-export const useMarkdownAstGraph = (parseResult: MarkdownRenderResult): MarkdownAstGraphState => {
+/**
+ * T006 (verified): Derives graph nodes/edges from the parse result.
+ *
+ * @param parseResult     Current markdown parse result.
+ * @param controlledSelectedNodeId  Optional: when provided by useGraphViewState
+ *   (T007), this value is used for selectedNodeDetails and node highlighting instead
+ *   of the hook's internal selection state. The internal selectNode/clearSelection
+ *   actions remain available for direct hook consumers (unit tests).
+ */
+export const useMarkdownAstGraph = (
+  parseResult: MarkdownRenderResult,
+  controlledSelectedNodeId?: string | null
+): MarkdownAstGraphState => {
   const graphModel = useMemo(
     () => buildMarkdownAstGraph(parseResult.lexerTokens, parseResult.parseMeta),
     [parseResult.lexerTokens, parseResult.parseMeta]
   );
 
-  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const [internalSelectedNodeId, setInternalSelectedNodeId] = useState<string | null>(null);
   const [viewport, setViewport] = useState<GraphViewport>(DEFAULT_GRAPH_VIEWPORT);
 
   const nodeMap = useMemo(
@@ -69,26 +82,29 @@ export const useMarkdownAstGraph = (parseResult: MarkdownRenderResult): Markdown
     [graphModel.nodes]
   );
 
+  // Effective selection: prefer the controlled value when provided (T007 — useGraphViewState as SoT)
+  const effectiveSelectedNodeId =
+    controlledSelectedNodeId !== undefined ? controlledSelectedNodeId : internalSelectedNodeId;
+
   useEffect(() => {
-    if (selectedNodeId && !nodeMap.has(selectedNodeId)) {
-      setSelectedNodeId(null);
+    if (internalSelectedNodeId && !nodeMap.has(internalSelectedNodeId)) {
+      setInternalSelectedNodeId(null);
     }
-  }, [nodeMap, selectedNodeId]);
+  }, [nodeMap, internalSelectedNodeId]);
 
   const selectNode = useCallback(
     (nodeId: string | null) => {
       if (!nodeId) {
-        setSelectedNodeId(null);
+        setInternalSelectedNodeId(null);
         return;
       }
-
-      setSelectedNodeId(nodeMap.has(nodeId) ? nodeId : null);
+      setInternalSelectedNodeId(nodeMap.has(nodeId) ? nodeId : null);
     },
     [nodeMap]
   );
 
   const clearSelection = useCallback(() => {
-    setSelectedNodeId(null);
+    setInternalSelectedNodeId(null);
   }, []);
 
   const updateViewport = useCallback((nextViewport: Viewport) => {
@@ -100,18 +116,19 @@ export const useMarkdownAstGraph = (parseResult: MarkdownRenderResult): Markdown
   }, []);
 
   const selectedNodeDetails = useMemo(() => {
-    if (!selectedNodeId) return null;
-    const node = nodeMap.get(selectedNodeId);
+    if (!effectiveSelectedNodeId) return null;
+    const node = nodeMap.get(effectiveSelectedNodeId);
     return node ? toDetails(node) : null;
-  }, [nodeMap, selectedNodeId]);
+  }, [nodeMap, effectiveSelectedNodeId]);
 
   const nodes = useMemo(() => {
     const baseNodes = mapNodePositions(graphModel.nodes);
     return baseNodes.map((node) => ({
       ...node,
-      className: node.id === selectedNodeId ? 'markdown-ast-graph__node--selected' : undefined,
+      className:
+        node.id === effectiveSelectedNodeId ? 'markdown-ast-graph__node--selected' : undefined,
     }));
-  }, [graphModel.nodes, selectedNodeId]);
+  }, [graphModel.nodes, effectiveSelectedNodeId]);
 
   const edges = useMemo(() => mapEdges(graphModel.edges), [graphModel.edges]);
 
@@ -119,14 +136,14 @@ export const useMarkdownAstGraph = (parseResult: MarkdownRenderResult): Markdown
     nodes,
     edges,
     isEmpty: graphModel.isEmpty,
-    selectedNodeId,
+    selectedNodeId: effectiveSelectedNodeId,
     selectedNodeDetails,
     viewport,
     parseWarnings: graphModel.metadata.warningCount,
     malformed: graphModel.metadata.malformed,
+    nodeMap,
     selectNode,
     clearSelection,
     updateViewport,
   };
 };
-

@@ -1,42 +1,43 @@
 # Phase 0 Research: Markdown AST Graph
 
-## Decision 1: Use `marked.lexer` token output as the AST source model
-- **Decision**: Parse markdown into `marked` token trees (`TokensList`) and normalize into feature-specific AST node objects.
-- **Rationale**: `marked` is already in use for preview rendering, reducing dependency churn and behavior drift between preview and graph.
+## Decision 1: Keep the expanded graph as a page-level mode on `/markdown`
+- **Decision**: Implement full-page graph expansion as a layout mode within `MarkdownInspectorPage` instead of a separate route or modal-only flow.
+- **Rationale**: This satisfies FR-014..FR-020 while preserving the existing `/markdown` route, AppShell navigation, and refresh behavior required by FR-010 and IC-005.
 - **Alternatives considered**:
-  - `remark`/`unified` mdast: richer ecosystem but adds new parser stack and migration cost.
-  - Regex/manual parsing: too brittle for nested markdown structures.
+  - Separate `/markdown/graph` route: adds route complexity and increases regression risk for return behavior.
+  - Browser fullscreen API: inconsistent across environments and does not directly solve workspace restoration.
 
-## Decision 2: Render graph with React Flow (`@xyflow/react`)
-- **Decision**: Use React Flow for node/edge rendering, viewport controls, selection, and interaction events.
-- **Rationale**: It directly supports pan/zoom/select behavior required by FR-005..FR-008 with minimal custom interaction code.
+## Decision 2: Reuse the current parse-to-graph pipeline in both views
+- **Decision**: Keep `marked` parsing and the existing AST adapter as the single source for graph data in standard and expanded layouts.
+- **Rationale**: Reusing the same graph model prevents view drift, keeps editor/preview/graph parity intact, and limits the change to presentation and state orchestration.
 - **Alternatives considered**:
-  - Custom SVG/canvas graph: higher implementation and maintenance risk.
-  - Cytoscape/D3: stronger for arbitrary graphs but heavier than needed for hierarchical document trees.
+  - Build a separate expanded-view graph model: duplicates logic and weakens traceability.
+  - Replace the parser stack: unnecessary churn because the current `marked` pipeline already supports the required structure.
 
-## Decision 3: Build deterministic IDs and top-down layout in adapter layer
-- **Decision**: Generate stable node IDs from token path indexes (for example `0.1.2`) and compute simple vertical tree layout in adapter logic.
-- **Rationale**: Deterministic IDs prevent stale-node artifacts across edits (edge-case requirement) and simplify test assertions.
+## Decision 3: Preserve graph context through shared selection state and mode-specific viewport snapshots
+- **Decision**: Maintain one shared selected-node state and graph model, while storing viewport snapshots for standard and expanded modes so transitions preserve usable context in each workspace.
+- **Rationale**: This best satisfies the updated requirement to return without losing graph context while still allowing expanded-view exploration without destabilizing the standard workspace.
 - **Alternatives considered**:
-  - Random UUID IDs: causes re-mount churn and unstable selection references.
-  - Runtime auto-layout engines (dagre/elk): better for dense graphs but unnecessary complexity for initial scope.
+  - One shared viewport for both modes: simpler, but returning can feel disorienting after deep exploration in full-page mode.
+  - Reset viewport on every transition: violates the spirit of context preservation.
 
-## Decision 4: Keep graph state read-only and isolated from editor state
-- **Decision**: Store selection/viewport in graph-local state and never write back to markdown input.
-- **Rationale**: Enforces FR-013 and preserves existing editor/preview behavior (Story 3).
+## Decision 4: Use a reusable graph workspace wrapper with mode-aware controls
+- **Decision**: Wrap the existing `MarkdownAstGraph` surface in a mode-aware workspace container that provides the expand action in standard view and the return action in expanded view, while keeping node details available in both.
+- **Rationale**: This keeps the graph component focused on rendering and interactions, and isolates new layout chrome in a reversible wrapper component.
 - **Alternatives considered**:
-  - Shared bidirectional state between editor and graph: increases coupling and regression risk.
+  - Put all mode-switch UI directly inside `MarkdownAstGraph`: increases coupling between rendering logic and page layout concerns.
+  - Duplicate graph markup for each mode: raises maintenance and regression risk.
 
-## Decision 5: Handle empty/malformed markdown with safe partial graph fallback
-- **Decision**: Return an explicit empty graph model for blank input and render partial token-derived nodes when parsing warnings/errors occur.
-- **Rationale**: Satisfies FR-011/FR-012 and edge-case resilience without blocking editing.
+## Decision 5: Define graph context preservation as markdown content + selected node + stable viewport state
+- **Decision**: Treat preserved context across expand/return as the unchanged markdown source, the current selected node when still present, and the last stable viewport snapshot for each mode.
+- **Rationale**: This interpretation is concrete, testable, and aligns the new design with FR-016, FR-018, FR-019, US1, US2, and US3.
 - **Alternatives considered**:
-  - Fail-closed (no render on parse issue): violates usability and error behavior requirements.
+  - Preserve only markdown content: too weak for the updated spec.
+  - Preserve every transient UI detail globally: more complexity than needed for the feature scope.
 
-## Decision 6: Preserve debounce behavior at page level for graph updates
-- **Decision**: Reuse existing 300ms debounced markdown content to drive both preview and graph transformations.
-- **Rationale**: Limits re-render frequency and supports SC-003 performance target for larger documents.
+## Decision 6: Extend existing markdown test suites before implementation rather than creating a new route-specific test surface
+- **Decision**: Update the current contract, integration, and unit suites to fail first for full-page expand/return, dual-view interaction parity, and route regression protection.
+- **Rationale**: This follows the constitution's test-first rule while keeping validation close to the behavior already covered by the markdown page test suite.
 - **Alternatives considered**:
-  - No debounce: excessive transform/render work during fast typing.
-  - Separate debounce windows per panel: inconsistent preview vs graph timing.
-
+  - Rely mainly on manual testing: insufficient for constitution compliance.
+  - Add a large new end-to-end-only suite: slower feedback and unnecessary for the current SPA scope.

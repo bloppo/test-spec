@@ -326,6 +326,58 @@
   border-radius: 6px;
 }
 
+/* ─── GraphWorkspaceWrapper (T010, T012, T038) ─────────────────────── */
+.graph-workspace-wrapper {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 10px;
+}
+
+.graph-workspace-wrapper__controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  /* T038: controls remain accessible at all viewport widths */
+  flex-wrap: wrap;
+  min-height: 32px;
+}
+
+.graph-workspace-wrapper__content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 10px;
+}
+
+/* T012: Expanded mode — GraphWorkspaceWrapper fills the full graph column */
+.graph-workspace-wrapper--expanded {
+  position: relative;
+}
+
+.graph-workspace-wrapper--expanded .markdown-ast-graph {
+  flex: 1;
+  min-height: 0;
+}
+
+/* T013: Hide editor and preview in expanded mode via the page-level class */
+.markdown-inspector--expanded .markdown-inspector__layout {
+  /* graph column takes full width when editor+preview are removed from DOM */
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.markdown-inspector--expanded .markdown-graph-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .markdown-node-details {
   padding: 10px 12px;
 }
