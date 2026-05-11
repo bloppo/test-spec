@@ -41,3 +41,24 @@
 - **Alternatives considered**:
   - Rely mainly on manual testing: insufficient for constitution compliance.
   - Add a large new end-to-end-only suite: slower feedback and unnecessary for the current SPA scope.
+
+## Decision 7: Implement keyboard panning as focus-scoped viewport commands (FR-021..FR-024)
+- **Decision**: Handle `ArrowUp/ArrowDown/ArrowLeft/ArrowRight/Home/End` at the graph viewport container level only when it has focus, and map each key to deterministic viewport pan targets.
+- **Rationale**: This directly satisfies FR-021..FR-023 and prevents interference with editor typing and page-level scroll behavior required by FR-024.
+- **Alternatives considered**:
+  - Global `window` key handlers: too risky for route-wide keyboard conflicts and unintended scrolling.
+  - Keyboard handling on individual nodes only: weak coverage for viewport-level navigation goals.
+
+## Decision 8: Clamp keyboard pan results to graph bounds with no-op behavior at edges
+- **Decision**: Apply bounded pan calculations so keyboard commands never move beyond available graph extents; when already at a boundary, keep viewport stable.
+- **Rationale**: Aligns with edge-case safety and visual stability requirements while keeping the interaction predictable.
+- **Alternatives considered**:
+  - Allow overscroll and snap-back: causes visible jitter and poorer usability.
+  - Hard reset to origin at boundaries: breaks user context.
+
+## Decision 9: Add explicit keyboard usability acceptance checks for SC-008
+- **Decision**: Extend quickstart and traceability validation to include guided checks for arrow/Home/End navigation in both standard and expanded modes.
+- **Rationale**: Makes SC-008 testable and reviewable during planning and implementation.
+- **Alternatives considered**:
+  - Infer SC-008 from generic interaction testing only: insufficiently explicit for constitution traceability.
+

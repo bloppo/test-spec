@@ -172,7 +172,24 @@ describe('Integration: markdown route regression', () => {
     expect(screen.getByLabelText(/markdown input/i)).toBeVisible();
     vi.useRealTimers();
   });
+
+  it('[T026] Arrow/Home/End keys in the editor do not trigger focused-graph navigation behavior (FR-024)', () => {
+    renderNotesWorkspace({ route: NAVIGATION_ROUTES.MARKDOWN });
+
+    const textarea = screen.getByLabelText(/markdown input/i);
+    const viewport = screen.getByTestId('markdown-ast-graph-viewport');
+
+    expect(viewport.getAttribute('data-viewport-y')).toBe('0');
+
+    fireEvent.focus(textarea);
+    fireEvent.keyDown(textarea, { key: 'ArrowDown' });
+    fireEvent.keyDown(textarea, { key: 'Home' });
+    fireEvent.keyDown(textarea, { key: 'End' });
+
+    expect(viewport.getAttribute('data-viewport-y')).toBe('0');
+  });
 });
 
 export {};
+
 

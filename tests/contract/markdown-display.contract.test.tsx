@@ -173,7 +173,33 @@ describe('Markdown Display (Contract Test)', () => {
     expect(screen.getByRole('button', { name: /return to standard/i })).toBeVisible();
     expect(screen.queryByRole('button', { name: /expand graph/i })).not.toBeInTheDocument();
   });
+
+  it('[T016] handles Arrow/Home/End keyboard input only when the graph viewport is focused (IC-003, FR-021..FR-024)', () => {
+    render(<MarkdownInspectorPage />);
+
+    const viewport = screen.getByTestId('markdown-ast-graph-viewport');
+    expect(viewport.getAttribute('data-viewport-y')).toBe('0');
+
+    fireEvent.keyDown(viewport, { key: 'ArrowDown' });
+    expect(viewport.getAttribute('data-viewport-y')).toBe('0');
+
+    act(() => {
+      viewport.focus();
+    });
+
+    fireEvent.keyDown(viewport, { key: 'ArrowDown' });
+    expect(Number(viewport.getAttribute('data-viewport-y'))).toBeGreaterThan(0);
+
+    fireEvent.keyDown(viewport, { key: 'Home' });
+    expect(Number(viewport.getAttribute('data-viewport-y'))).toBeLessThan(0);
+
+    fireEvent.keyDown(viewport, { key: 'End' });
+    expect(Number(viewport.getAttribute('data-viewport-y'))).toBeGreaterThan(0);
+  });
 });
 
 export {};
+
+
+
 

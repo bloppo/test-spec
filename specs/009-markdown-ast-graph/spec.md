@@ -4,7 +4,7 @@
 **Created**: 2026-05-09  
 **Updated**: 2026-05-10  
 **Status**: Draft  
-**Input**: User description: "add option to expand ast graph full page"
+**Input**: User description: "add option to expand ast graph full page" and "add keyboard navigation for graph panning (arrow keys, Home, End)"
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -40,19 +40,22 @@ As a user, I can exit the expanded graph view with a clear action so I can resum
 
 ---
 
-### User Story 3 - Inspect the Graph in Either View (Priority: P2)
+### User Story 3 - Inspect and Navigate the Graph in Either View (Priority: P2)
 
-As a user, I can pan, zoom, and inspect AST nodes in the standard or expanded view so I can understand complex markdown structures in the view that best fits my task.
+As a user, I can pan, zoom, inspect AST nodes, and use keyboard navigation in the standard or expanded view so I can understand complex markdown structures efficiently in the view that best fits my task.
 
 **Why this priority**: The expanded view increases value only if the graph remains useful and interactive after the layout change.
 
-**Independent Test**: Use a moderately complex markdown document, interact with the graph in both standard and expanded view, and confirm that navigation and node inspection continue to work.
+**Independent Test**: Use a moderately complex markdown document, interact with the graph in both standard and expanded view, and confirm that pointer and keyboard navigation (arrow keys, Home, End) and node inspection continue to work.
 
 **Acceptance Scenarios**:
 
 1. **Given** the graph is visible in either view, **When** the user pans or zooms, **Then** the graph remains readable and navigable.
-2. **Given** the user selects a node in either view, **When** the selection is made, **Then** the selected node is clearly highlighted and its type or summary is shown.
-3. **Given** a node is selected in the expanded view, **When** the user returns to the standard layout, **Then** the same selected node remains identifiable in the graph.
+2. **Given** the graph viewport is focused in either view, **When** the user presses an arrow key, **Then** the graph viewport pans in the corresponding direction.
+3. **Given** the graph viewport is focused in either view, **When** the user presses the Home key, **Then** the graph viewport pans to the top of the graph.
+4. **Given** the graph viewport is focused in either view, **When** the user presses the End key, **Then** the graph viewport pans to the bottom of the graph.
+5. **Given** the user selects a node in either view, **When** the selection is made, **Then** the selected node is clearly highlighted and its type or summary is shown.
+6. **Given** a node is selected in the expanded view, **When** the user returns to the standard layout, **Then** the same selected node remains identifiable in the graph.
 
 ---
 
@@ -80,6 +83,8 @@ As a user, I can continue using the existing markdown editor, preview, and AST g
 - Very large or deeply nested markdown documents remain navigable when expanded and do not prevent the user from returning to the standard layout.
 - Resizing the window while the graph is expanded does not hide the return action or leave the page in an unusable layout.
 - Partial or malformed markdown remains safe to view in both standard and expanded layouts.
+- Keyboard panning at graph boundaries does not move the viewport beyond the available graph area or cause visual instability.
+- Keyboard navigation commands only affect the graph when the graph viewport is focused and do not interfere with markdown text editing.
 
 ## Requirements *(mandatory)*
 
@@ -105,6 +110,10 @@ As a user, I can continue using the existing markdown editor, preview, and AST g
 - **FR-018**: Returning from the expanded view MUST restore the editor, preview, and graph in a stable standard layout without loss of markdown content.
 - **FR-019**: The graph MUST remain available and interactive throughout repeated transitions between the standard and expanded views.
 - **FR-020**: The markdown page MUST open in the standard layout by default, with the expanded graph view available only when the user explicitly chooses it.
+- **FR-021**: In both standard and expanded views, the graph MUST support viewport panning via the Up, Down, Left, and Right arrow keys when the graph viewport is focused.
+- **FR-022**: In both standard and expanded views, pressing the Home key while the graph viewport is focused MUST pan the viewport to the top of the graph.
+- **FR-023**: In both standard and expanded views, pressing the End key while the graph viewport is focused MUST pan the viewport to the bottom of the graph.
+- **FR-024**: Keyboard graph-navigation actions MUST not modify markdown content or cause unintended page-level scrolling while the graph viewport is focused.
 
 ### Interface and Compatibility Requirements *(mandatory)*
 
@@ -121,8 +130,8 @@ As a user, I can continue using the existing markdown editor, preview, and AST g
   - **Backward Compatibility**: Adding expanded view must not alter the readability or meaning of the current graph.
 
 - **IC-003**: Node Interaction Contract
-  - **Input**: User pan, zoom, select, and clear-selection actions in either view.
-  - **Output**: The graph responds visually and exposes the selected node's type or summary.
+  - **Input**: User pan, zoom, select, clear-selection, and keyboard navigation actions (arrow keys, Home, End) in either view.
+  - **Output**: The graph responds visually, exposes the selected node's type or summary, and updates viewport position according to keyboard navigation inputs.
   - **Error Behavior**: Invalid or repeated interactions do not reset the page or lose markdown content.
   - **Backward Compatibility**: Interaction with the graph remains read-only with respect to the markdown text.
 
@@ -155,9 +164,10 @@ As a user, I can continue using the existing markdown editor, preview, and AST g
 - **SC-002**: In usability validation, at least 90% of participants can expand the graph and return to the standard layout without assistance on their first attempt.
 - **SC-003**: In 100% of tested expand-and-return cycles, the markdown content and rendered preview remain unchanged unless the user edits the markdown.
 - **SC-004**: For markdown documents up to 10,000 characters, the graph becomes available in the chosen view within 1 second in 95% of accepted edit and view-switch scenarios.
-- **SC-005**: Users can pan, zoom, and select nodes successfully in 100% of core interaction test cases in both the standard and expanded views.
+- **SC-005**: Users can pan, zoom, select nodes, and reposition the viewport with keyboard navigation successfully in 100% of core interaction test cases in both the standard and expanded views.
 - **SC-006**: 100% of regression tests for the existing markdown editor, preview, graph rendering, and page navigation continue to pass after this enhancement.
 - **SC-007**: Empty, partial, or malformed markdown does not cause a page crash in 100% of error-handling test cases in either view.
+- **SC-008**: In usability validation, at least 90% of participants can use arrow keys plus Home and End to move to intended graph regions in both layouts without assistance.
 
 ## Assumptions
 
@@ -166,6 +176,7 @@ As a user, I can continue using the existing markdown editor, preview, and AST g
 - A page-level full-page graph experience satisfies the request for a full-page or full-screen style view.
 - The graph remains read-only and is intended for inspection rather than direct editing of document structure.
 - This enhancement does not add graph persistence, collaborative editing, or markdown import/export capabilities.
+- Keyboard navigation applies to graph viewport movement only and does not introduce keyboard-based node editing or structural modification.
 
 ## Traceability
 
@@ -175,7 +186,7 @@ As a user, I can continue using the existing markdown editor, preview, and AST g
 | --- | --- | --- |
 | US1 | FR-001, FR-002, FR-003, FR-014, FR-015, FR-016 | SC-001, SC-002, SC-004 |
 | US2 | FR-013, FR-017, FR-018, FR-019, FR-020 | SC-002, SC-003, SC-006 |
-| US3 | FR-005, FR-006, FR-007, FR-008, FR-016, FR-019 | SC-001, SC-005 |
+| US3 | FR-005, FR-006, FR-007, FR-008, FR-016, FR-019, FR-021, FR-022, FR-023, FR-024 | SC-001, SC-005, SC-008 |
 | US4 | FR-004, FR-009, FR-010, FR-011, FR-012, FR-013, FR-020 | SC-003, SC-006, SC-007 |
 
 ## Constitution Alignment Checklist *(mandatory)*

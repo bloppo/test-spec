@@ -210,5 +210,55 @@ describe('Integration: markdown ast graph', () => {
     });
     expect(screen.getByRole('complementary', { name: /node details/i })).toBeVisible();
   });
+
+  it('[T017/T027] Arrow and Home/End keys pan the focused graph viewport in standard and expanded layouts (FR-021..FR-023)', () => {
+    renderNotesWorkspace({ route: NAVIGATION_ROUTES.MARKDOWN });
+
+    const viewport = screen.getByTestId('markdown-ast-graph-viewport');
+    act(() => {
+      viewport.focus();
+      fireEvent.keyDown(viewport, { key: 'ArrowDown' });
+      fireEvent.keyDown(viewport, { key: 'ArrowRight' });
+      fireEvent.keyDown(viewport, { key: 'Home' });
+      fireEvent.keyDown(viewport, { key: 'End' });
+    });
+
+    expect(Number(viewport.getAttribute('data-viewport-x'))).toBeGreaterThan(0);
+    expect(Number(viewport.getAttribute('data-viewport-y'))).toBeGreaterThan(0);
+
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: /expand graph/i }));
+    });
+
+    const expandedViewport = screen.getByTestId('markdown-ast-graph-viewport');
+    act(() => {
+      expandedViewport.focus();
+      fireEvent.keyDown(expandedViewport, { key: 'ArrowUp' });
+      fireEvent.keyDown(expandedViewport, { key: 'Home' });
+    });
+
+    expect(Number(expandedViewport.getAttribute('data-viewport-y'))).toBeLessThanOrEqual(0);
+  });
+
+  it('[T027] keyboard graph navigation never mutates markdown text (FR-024)', () => {
+    renderNotesWorkspace({ route: NAVIGATION_ROUTES.MARKDOWN });
+
+    const textarea = screen.getByLabelText(/markdown input/i);
+    act(() => {
+      fireEvent.change(textarea, { target: { value: '# Keyboard safe' } });
+      vi.advanceTimersByTime(300);
+    });
+
+    const viewport = screen.getByTestId('markdown-ast-graph-viewport');
+    act(() => {
+      viewport.focus();
+      fireEvent.keyDown(viewport, { key: 'ArrowDown' });
+      fireEvent.keyDown(viewport, { key: 'ArrowLeft' });
+      fireEvent.keyDown(viewport, { key: 'End' });
+    });
+
+    expect(screen.getByLabelText(/markdown input/i)).toHaveValue('# Keyboard safe');
+  });
 });
+
 

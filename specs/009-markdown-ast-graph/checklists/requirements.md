@@ -31,6 +31,6 @@
 
 ## Notes
 
-- Validation pass complete for the full-page AST graph enhancement.
-- Traceability is captured in the spec and extended in `../traceability.md`.
-- All checklist items pass; spec is ready for `/speckit.plan`.
+- Validation pass complete for the in-place AST graph enhancement, including keyboard viewport navigation.
+- Traceability is captured in the spec and extended in `../traceability.md`, including FR-021 through FR-024 and SC-008 coverage.
+- All checklist items pass; spec is ready for `/speckit.clarify` or `/speckit.plan`.

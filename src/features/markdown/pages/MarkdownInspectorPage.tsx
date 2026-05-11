@@ -129,9 +129,12 @@ export const MarkdownInspectorPage = () => {
               isEmpty={graphState.isEmpty}
               onNodeSelect={viewState.selectNode}
               onClearSelection={viewState.clearSelection}
+              viewport={viewState.viewportByMode[viewState.layoutMode]}
               onViewportChange={(vp) =>
                 viewState.updateViewportForMode(viewState.layoutMode, vp)
               }
+              onViewportFocusChange={viewState.setViewportFocus}
+              onKeyboardPan={viewState.keyboardPan}
             />
             {/* T027: NodeDetails panel available in both standard and expanded modes */}
             <MarkdownNodeDetails
@@ -144,4 +147,5 @@ export const MarkdownInspectorPage = () => {
     </main>
   );
 };
+
 

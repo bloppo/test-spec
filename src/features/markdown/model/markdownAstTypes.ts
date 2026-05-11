@@ -47,6 +47,21 @@ export interface GraphViewportSnapshot {
   capturedAt: number;
 }
 
+export type GraphKeyboardCommandKey =
+  | 'ArrowUp'
+  | 'ArrowDown'
+  | 'ArrowLeft'
+  | 'ArrowRight'
+  | 'Home'
+  | 'End';
+
+export interface GraphKeyboardCommand {
+  key: GraphKeyboardCommandKey;
+  mode: 'standard' | 'expanded';
+  applied: boolean;
+  resultingViewport: Pick<GraphViewportSnapshot, 'x' | 'y' | 'zoom'>;
+}
+
 /** @deprecated use the expanded GraphViewState below */
 export interface GraphViewStateLegacy {
   selectedNodeId: string | null;
@@ -59,6 +74,7 @@ export interface GraphViewState {
   layoutMode: 'standard' | 'expanded';
   selectedNodeId: string | null;
   viewportByMode: Record<'standard' | 'expanded', GraphViewportSnapshot>;
+  isViewportFocused: boolean;
   isEmpty: boolean;
   lastStableMode: 'standard' | 'expanded';
 }
@@ -76,3 +92,4 @@ export const DEFAULT_GRAPH_VIEWPORT: GraphViewport = {
   y: 0,
   zoom: 1,
 };
+

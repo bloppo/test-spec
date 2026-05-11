@@ -4,6 +4,12 @@ import { useMarkdownAstGraph } from '../../src/features/markdown/hooks/useMarkdo
 import { useGraphViewState } from '../../src/features/markdown/hooks/useGraphViewState';
 import type { MarkdownRenderResult } from '../../src/features/markdown/model/markdownTypes';
 import { markdownTokenFixture } from '../helpers/markdownAstFixtures';
+import {
+  DEFAULT_GRAPH_KEYBOARD_BOUNDS,
+  PAN_STEP,
+  computeKeyboardPanViewport,
+  isKeyboardPanKey,
+} from '../../src/features/markdown/hooks/graphKeyboardPan';
 
 const createParseResult = (tokens = markdownTokenFixture): MarkdownRenderResult => ({
   html: '<h1>Roadmap</h1>',
@@ -175,3 +181,64 @@ describe('[T023] useGraphViewState — selectedNodeId across mode transitions', 
     expect(result.current.viewportByMode.standard.zoom).toBe(1.5);
   });
 });
+
+describe('[T018] graphKeyboardPan helpers', () => {
+  it('maps only Arrow/Home/End keys as supported keyboard commands', () => {
+    expect(isKeyboardPanKey('ArrowUp')).toBe(true);
+    expect(isKeyboardPanKey('ArrowLeft')).toBe(true);
+    expect(isKeyboardPanKey('Home')).toBe(true);
+    expect(isKeyboardPanKey('End')).toBe(true);
+    expect(isKeyboardPanKey('a')).toBe(false);
+    expect(isKeyboardPanKey('PageDown')).toBe(false);
+  });
+
+  it('applies Arrow/Home/End commands and clamps viewport bounds', () => {
+    const start = { x: 0, y: 0, zoom: 1 };
+
+    expect(computeKeyboardPanViewport(start, 'ArrowRight').next.x).toBe(PAN_STEP);
+    expect(computeKeyboardPanViewport(start, 'ArrowDown').next.y).toBe(PAN_STEP);
+    expect(computeKeyboardPanViewport(start, 'Home').next.y).toBe(DEFAULT_GRAPH_KEYBOARD_BOUNDS.minY);
+    expect(computeKeyboardPanViewport(start, 'End').next.y).toBe(DEFAULT_GRAPH_KEYBOARD_BOUNDS.maxY);
+  });
+
+  it('returns no-op when movement is already at the edge boundary', () => {
+    const atTop = {
+      x: 0,
+      y: DEFAULT_GRAPH_KEYBOARD_BOUNDS.minY,
+      zoom: 1,
+    };
+
+    const result = computeKeyboardPanViewport(atTop, 'ArrowUp');
+    expect(result.applied).toBe(false);
+    expect(result.next).toEqual(atTop);
+  });
+
+  it('scales arrow-key pan distance by zoom so movement stays responsive', () => {
+    const zoomedOut = computeKeyboardPanViewport({ x: 0, y: 0, zoom: 0.5 }, 'ArrowRight').next.x;
+    const zoomedIn = computeKeyboardPanViewport({ x: 0, y: 0, zoom: 2 }, 'ArrowRight').next.x;
+
+    expect(zoomedOut).toBeGreaterThan(PAN_STEP);
+    expect(zoomedIn).toBeLessThan(PAN_STEP);
+    expect(zoomedOut).toBeCloseTo(PAN_STEP / 0.5, 5);
+    expect(zoomedIn).toBeCloseTo(PAN_STEP / 2, 5);
+  });
+});
+
+describe('[T018/T028] useGraphViewState keyboardPan focus gating', () => {
+  it('updates viewport only when viewport is focused', () => {
+    const { result } = renderHook(() => useGraphViewState());
+
+    act(() => {
+      result.current.keyboardPan('ArrowDown');
+    });
+    expect(result.current.viewportByMode.standard.y).toBe(0);
+
+    act(() => {
+      result.current.setViewportFocus(true);
+      result.current.keyboardPan('ArrowDown');
+    });
+    expect(result.current.viewportByMode.standard.y).toBe(PAN_STEP);
+  });
+});
+
+
